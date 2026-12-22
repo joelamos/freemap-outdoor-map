@@ -1,0 +1,4 @@
+1056 relations worldwide with a list that has a mapped kind of route
+453 of them centred in limit-europe.geojson, 110 of those with a list of networks
+0 worldwide repeat a value
+most common in the area: hiking;mtb (84) mtb;hiking (43) hiking;running (42) foot;running (28) running;foot (23) bicycle;hiking (15)

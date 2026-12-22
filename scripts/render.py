@@ -63,6 +63,17 @@ def windows(db, z, with_lists, limit, busiest=False):
         SELECT x, y FROM candidates WHERE NOT {near} {order} LIMIT {limit}""")
 
 
+def extent(pairs):
+    """How much of the tiles changes, and by how much, on a scale of 0 to 255."""
+    from PIL import Image, ImageChops
+    count, steps = 0, []
+    for pair in pairs:
+        a, b = (Image.open(io.BytesIO(p)).convert("RGB") for p in pair)
+        count += a.width * a.height
+        steps += [max(p) for p in ImageChops.difference(a, b).getdata() if any(p)]
+    return f"; {len(steps) / count * 100:.2f}% of their pixels, median step {st.median(steps):.0f} of 255, largest {max(steps)}" if steps else ""
+
+
 def centre(db, target):
     """The tile-picking point: given, or on the relation, nearest to its middle."""
     if "," in target:
@@ -80,12 +91,13 @@ def tiles(port_a, port_b, db, which, limit, *may_differ):
                 continue
             with ThreadPoolExecutor(2) as pool:
                 a, b = (pool.submit(lambda p: [get(p, variant, z, *j) for j in jobs], p) for p in (port_a, port_b))
-                differ = [j for j, p, q in zip(jobs, a.result(), b.result()) if p != q]
+                changed = {j: (p, q) for j, p, q in zip(jobs, a.result(), b.result()) if p != q}
+            differ = list(changed)
             failed += len(differ)
             if "any" not in may_differ and (variant or str(z) not in may_differ):
                 unexpected += len(differ)
             print(f"{'routes only' if variant else 'whole map  '} z{z}: {len(jobs) - len(differ)} of {len(jobs)} tiles identical"
-                  + (f", differing: {' '.join(f'{x}/{y}' for x, y in differ[:4])}" if differ else ""), flush=True)
+                  + (f", differing: {' '.join(f'{x}/{y}' for x, y in differ[:4])}" + (extent(changed.values()) if str(z) in may_differ else "") if differ else ""), flush=True)
     print(f"{failed} tiles differ ({which} a relation with lists nearby), {unexpected} of them unexpectedly")
     sys.exit(unexpected > 0)
 
