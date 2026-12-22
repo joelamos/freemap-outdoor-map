@@ -12,9 +12,13 @@ FROM toolchain AS build
 WORKDIR /src
 COPY . .
 RUN cargo build --release --locked && rustc --version > /rustc-version
+# PROJ's database has to match the PROJ that was linked, which may have been built from source.
+RUN db=$(find target -path '*proj-sys*/share/proj/proj.db' | head -1) && cp -r "$(dirname "${db:-/usr/share/proj/proj.db}")" /proj
 
 FROM debian:trixie-slim
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgdal36 libproj25 libcairo2 libpango-1.0-0 \
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgdal36 libproj25 libcairo2 libcairo-gobject2 libpango-1.0-0 \
   libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 libxml2 libfontconfig1 libwebp7 >/dev/null && rm -rf /var/lib/apt/lists/*
+COPY --from=build /proj /proj
+ENV PROJ_DATA=/proj
 COPY --from=build /src/target/release/freemap-outdoor-map /rustc-version /usr/local/bin/
 RUN ! ldd /usr/local/bin/freemap-outdoor-map | grep "not found"
