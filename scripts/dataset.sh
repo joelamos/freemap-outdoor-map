@@ -93,7 +93,9 @@ if [[ $extras == *" old "* ]]; then
   import old base "$pbf"
   echo "two imports with the upstream mapping, for comparison:"; python3 scripts/compare.py "$base" "${name}_old" || true
   db osmium tags-filter -R "$pbf" 'r/route=*;*' 'r/network=*;*' -O -o /work/lists.osc.gz 2>/dev/null
+  state="/work/${name}_old/diff/last.state.txt"; echo "last.state.txt before: $(db grep -i sequence $state || echo none)"
   db bash -c "/usr/bin/time -f '%e s' imposm diff -connection postgis://postgres@localhost/${name}_old -mapping /evidence/work/patch/mapping.yaml -cachedir /work/${name}_old/cache -diffdir /work/${name}_old/diff $limit /work/lists.osc.gz 2>&1 | tail -3"
+  echo "last.state.txt after: $(db grep -i sequence $state || echo none) (a change file without a state resets it, so keep a copy)"
   check python3 scripts/compare.py --round "$patch" "${name}_old"
 fi
 exit $failed
