@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """What the renderer draws and how long it takes, for two databases side by side.
 
-render.py tiles <db a> <port a> <db b> <port b> <with|without> <per zoom>
+render.py tiles <db a> <port a> <db b> <port b> <with|without> <per zoom> [may differ]
     Compares the PNG bytes of tiles with, or without, a relation with lists near them.
-render.py export <port a> <port b> <lat> <lon> <zoom>
+    Fails on a difference, except on the whole map at the zooms that may differ, or
+    anywhere with `any`.
+render.py export <port a> <port b> <db> <relation or lat,lon> <zoom>
     Compares map exports with a legend, which reads route labels by kind.
 render.py sql <db a> <port a> <db b> <port b> <repeats> <out>
     Captures the queries on the route tables as the renderer sends them, saves their
     plans and times them alternately.
 render.py bench <db a> <port a> <db b> <port b> <repeats> <out>
     Times whole tiles over HTTP alternately.
-render.py picture <port a> <port b> <name> <lat> <lon> <zoom> <columns> <rows>
+render.py picture <port a> <port b> <db> <name> <relation or lat,lon> <zoom> <columns> <rows>
 """
 import io
 import json
@@ -24,7 +26,7 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from lib import WORLD, query, tile_of
+from lib import OFFSET, WORLD, query, tile_of
 
 ZOOMS = range(9, 17)
 LIST_IDS = json.load(open("work/lists.json")) if os.path.exists("work/lists.json") else []
@@ -52,8 +54,16 @@ def windows(db, z, with_lists, limit, busiest=False):
         ORDER BY {'n DESC, ' if busiest else ''}hashint8(x::bigint * 1000003 + y) LIMIT %(limit)s""", {"ids": LIST_IDS, "limit": limit})
 
 
-def tiles(db_a, port_a, db_b, port_b, which, limit):
-    failed = 0
+def centre(db, target):
+    """The tile-picking point: given, or on the relation, nearest to its middle."""
+    if "," in target:
+        return tuple(map(float, target.split(",")))
+    return query(db, """SELECT ST_Y(p), ST_X(p) FROM (SELECT ST_Transform(ST_ClosestPoint(g, ST_Centroid(g)), 4326) AS p
+        FROM (SELECT ST_Collect(geometry) AS g FROM osm_route_members WHERE type = 1 AND osm_id = %s) AS r) AS c""", (OFFSET - int(target),))[0]
+
+
+def tiles(db_a, port_a, db_b, port_b, which, limit, *may_differ):
+    failed = unexpected = 0
     for variant in ("/routes", ""):
         for z in ZOOMS:
             jobs = windows(db_b, z, which == "with", int(limit))
@@ -63,14 +73,17 @@ def tiles(db_a, port_a, db_b, port_b, which, limit):
                 a, b = (pool.submit(lambda p: [get(p, variant, z, *j) for j in jobs], p) for p in (port_a, port_b))
                 differ = [j for j, p, q in zip(jobs, a.result(), b.result()) if p != q]
             failed += len(differ)
+            if "any" not in may_differ and (variant or str(z) not in may_differ):
+                unexpected += len(differ)
             print(f"{'routes only' if variant else 'whole map  '} z{z}: {len(jobs) - len(differ)} of {len(jobs)} tiles identical"
                   + (f", differing: {' '.join(f'{x}/{y}' for x, y in differ[:4])}" if differ else ""), flush=True)
-    print(f"{failed} tiles differ between {db_a} and {db_b} ({which} a relation with lists nearby)")
+    print(f"{failed} tiles differ between {db_a} and {db_b} ({which} a relation with lists nearby), {unexpected} of them unexpectedly")
+    sys.exit(unexpected > 0)
 
 
-def export(port_a, port_b, lat, lon, z):
+def export(port_a, port_b, db, target, z):
     """The legend lists the features in the picture and labels them with the refs by kind."""
-    x, y = tile_of(float(lat), float(lon), int(z))
+    x, y = tile_of(*centre(db, target), int(z))
     n = 2 ** int(z)
     lonw, lone = (x - 1) / n * 360 - 180, (x + 2) / n * 360 - 180
     lats = [math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * v / n)))) for v in (y + 2, y - 1)]
@@ -181,9 +194,13 @@ def bench(db_a, port_a, db_b, port_b, repeats, out):
     json.dump(raw, open(f"{out}-tiles.json", "w"))
 
 
-def picture(port_a, port_b, name, lat, lon, z, cols, rows):
+def picture(port_a, port_b, db, name, target, z, cols, rows):
     from PIL import Image
-    x0, y0 = tile_of(float(lat), float(lon), int(z))
+    lat, lon = centre(db, target)
+    if lat is None:
+        return print(f"{name}: relation {target} isn't in the database")
+    print(f"{name}: {lat:.4f}, {lon:.4f}, z{z}")
+    x0, y0 = tile_of(lat, lon, int(z))
     cols, rows = int(cols), int(rows)
     for port, side in ((port_a, "upstream"), (port_b, "patch")):
         im = Image.new("RGB", (512 * cols, 512 * rows))

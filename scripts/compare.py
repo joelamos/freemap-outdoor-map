@@ -2,12 +2,15 @@
 """compare.py [--round] <base db> <patch db> [relations.opl]
 
 1. Compares every imported table of the two databases, row for row, without imposm's
-   serial `id`: row count and an order-independent sum of 64-bit row hashes.
+   serial `id`: row count and an order-independent sum of 64-bit row hashes. The importer
+   doesn't always write the rings of a multipolygon in the same order, so a table that
+   differs is compared again with normalized geometries.
    --round compares coordinates to 10 cm: the importer's cache rounds them by about
    1 mm, which a diff update skips.
 2. Checks every route relation of the extract against the rules, worked out here from
    its tags without imposm, and that only relations with lists differ.
 """
+import re
 import sys
 from collections import Counter
 
@@ -17,25 +20,33 @@ args = [a for a in sys.argv[1:] if a != "--round"]
 base, patch, opl = (args + [None])[:3]
 
 
-def columns(db, table):
-    column = "CASE WHEN format_type(atttypid, NULL) LIKE '%geometry' THEN format('ST_SnapToGrid(%I, 0.1)', attname) ELSE quote_ident(attname) END"
-    return ",".join(c for c, in query(db, f"""SELECT {column if '--round' in sys.argv else 'quote_ident(attname)'} FROM pg_attribute WHERE attrelid = 'public.{table}'::regclass
+def columns(db, table, normalize=False):
+    geometry = "ST_SnapToGrid(%I, 0.1)" if "--round" in sys.argv else "%I"
+    if normalize:
+        geometry = f"ST_Normalize({geometry})"
+    column = f"CASE WHEN format_type(atttypid, NULL) LIKE '%geometry%' THEN format('{geometry}', attname) ELSE quote_ident(attname) END"
+    return ",".join(c for c, in query(db, f"""SELECT {column} FROM pg_attribute WHERE attrelid = 'public.{table}'::regclass
         AND attnum > 0 AND NOT attisdropped AND attname <> 'id' ORDER BY attnum"""))
 
 
 tables = [t for t, in query(base, "SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' AND relname LIKE 'osm\\_%' ORDER BY 1")]
-same, total, differ = 0, 0, []
+same, total, normalized, differ = 0, 0, [], []
 for t in tables:
-    cols = columns(base, t)
-    assert cols == columns(patch, t), t
-    sql = f"SELECT count(*), coalesce(sum(hashtextextended(ROW({cols})::text, 0)::numeric), 0) FROM {t}"
-    a, b = query(base, sql)[0], query(patch, sql)[0]
+    for normalize in (False, True):
+        cols = columns(base, t, normalize)
+        assert cols == columns(patch, t, normalize), t
+        sql = f"SELECT count(*), coalesce(sum(hashtextextended(ROW({cols})::text, 0)::numeric), 0) FROM {t}"
+        a, b = query(base, sql)[0], query(patch, sql)[0]
+        if a == b:
+            break
     total += a[0]
-    if a == b:
-        same += 1
-    else:
+    if a != b:
         differ.append((t, cols, a[0], b[0]))
-print(f"{same} of {len(tables)} tables identical; {total} rows in all tables upstream")
+    elif normalize:
+        normalized.append(t)
+    else:
+        same += 1
+print(f"{same} of {len(tables)} tables identical, {len(normalized)} more with the rings in another order{': ' if normalized else ''}{', '.join(normalized)}; {total} rows in all tables upstream")
 if not opl:
     print(*(f"{t}: {na} -> {nb} rows" for t, _, na, nb in differ), sep="\n", end="\n" if differ else "")
     sys.exit(bool(differ))
@@ -78,7 +89,10 @@ for i, t in tags.items():
     elif got[i] != want:
         wrong.append((i, t["route"], t.get("network"), dict(got[i])))
 print(f"{sum(map(len, got.values()))} route rows checked against the tags, {len(wrong)} wrong", *wrong[:10])
-print(f"{len(missing)} relations of the extract not imported, {len(lists & set(missing))} of them with a list: {sorted(lists & set(missing))[:20]}")
+# imposm skips a relation when one of its member ways lies outside the extract.
+cut = {int(i) for i in re.findall(r"^w\d+ in r(\d+)", open("work/missing.txt").read(), re.M)}
+print(f"{len(missing)} relations not imported ({len(lists & set(missing))} with a list), {len(set(missing) - cut)} of them with all their ways in the extract", *sorted(set(missing) - cut)[:10])
+bad += len(lists & set(missing) - cut)
 
 multiplicity = {i: Counter(m[1:].split("@")[0] for m in ms if m[0] == "w") for i, _, ms, _ in relations(opl) if i in lists}
 for t in ("osm_route_members", "osm_route_members_gen1", "osm_route_members_gen0"):

@@ -15,6 +15,7 @@ section() { echo; echo "## $*"; }
 section "Extract"
 db osmium fileinfo -g header.option.osmosis_replication_timestamp "$pbf"
 db osmium tags-filter -R "$pbf" r/type=route -O -o /work/routes.osm.pbf 2>/dev/null; db osmium cat -f opl /work/routes.osm.pbf > work/routes.opl
+db osmium check-refs -r -i "$pbf" 2>/dev/null > work/missing.txt || true
 python3 - <<'P'
 import collections, json, sys
 sys.path.insert(0, "scripts")
@@ -47,16 +48,17 @@ check python3 scripts/compare.py "${name}_base" "${name}_patch" work/routes.opl
 
 section "Tiles, upstream against patch"
 scripts/serve.sh base base "${name}_base" 4001; scripts/serve.sh patch patch "${name}_patch" 4002
-python3 scripts/render.py tiles "${name}_base" 4001 "${name}_patch" 4002 without "$tiles"
-python3 scripts/render.py tiles "${name}_base" 4001 "${name}_patch" 4002 with "$tiles" | tail -1
+python3 scripts/render.py tiles "${name}_base" 4001 "${name}_patch" 4002 without "$tiles" || failed=1
+python3 scripts/render.py tiles "${name}_base" 4001 "${name}_patch" 4002 with "$tiles" any | tail -1
 
 section "Queries on the route tables, alternating"
 python3 scripts/render.py sql "${name}_base" 4001 "${name}_patch" 4002 "$repeats" "out/$name"
 section "Whole tiles over HTTP, alternating"
 python3 scripts/render.py bench "${name}_base" 4001 "${name}_patch" 4002 "$repeats" "out/$name"
 
-while read -r place dataset lat lon zoom cols rows; do
-  if [ "$dataset" = "$name" ]; then python3 scripts/render.py picture 4001 4002 "$place" "$lat" "$lon" "$zoom" "$cols" "$rows"; fi
+section "Pictures"
+while read -r place dataset target zoom cols rows; do
+  if [ "$dataset" = "$name" ]; then python3 scripts/render.py picture 4001 4002 "${name}_patch" "$place" "$target" "$zoom" "$cols" "$rows"; fi
 done < places.txt
 
 if [[ $extras == *" split "* ]]; then
@@ -65,22 +67,25 @@ if [[ $extras == *" split "* ]]; then
   db osmium cat /work/nw.osm.pbf /evidence/work/split.opl -O -o /work/split.osm.pbf 2>/dev/null
   import split base /work/split.osm.pbf; db rm -rf "/work/${name}_split" /work/nw.osm.pbf /work/split.osm.pbf
   scripts/serve.sh base base "${name}_split" 4001
-  python3 scripts/render.py tiles "${name}_split" 4001 "${name}_patch" 4002 with "$tiles"
+  # At z12 a way in several relations is drawn once for each on the base map, a way in one relation once.
+  check python3 scripts/render.py tiles "${name}_split" 4001 "${name}_patch" 4002 with "$tiles" 12
 
   section "Tiles and an export with a legend, every osm_routes row twice against once"
   docker rm -f render-base render-patch >/dev/null
   db createdb -T "${name}_patch" "${name}_twice"
   db psql -d "${name}_twice" -qc "INSERT INTO osm_routes SELECT nextval(pg_get_serial_sequence('osm_routes', 'id')), $(db psql -d "${name}_twice" -Atc "SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) FROM pg_attribute WHERE attrelid = 'osm_routes'::regclass AND attnum > 0 AND attname <> 'id'") FROM osm_routes" -c "SELECT count(*) AS rows, count(DISTINCT (osm_id, type)) AS distinct_routes FROM osm_routes"
   scripts/serve.sh base patch "${name}_twice" 4001; scripts/serve.sh patch patch "${name}_patch" 4002
-  python3 scripts/render.py tiles "${name}_twice" 4001 "${name}_patch" 4002 with "$tiles"
-  python3 scripts/render.py tiles "${name}_twice" 4001 "${name}_patch" 4002 without "$tiles" | tail -1
-  read -r lat lon < <(awk -v n="$name" '$2 == n {print $3, $4; exit}' places.txt)
-  for z in 14 15; do check python3 scripts/render.py export 4001 4002 "$lat" "$lon" $z; done
+  check python3 scripts/render.py tiles "${name}_twice" 4001 "${name}_patch" 4002 with "$tiles"
+  python3 scripts/render.py tiles "${name}_twice" 4001 "${name}_patch" 4002 without "$tiles" | tail -1 || failed=1
+  while read -r target; do
+    for z in 14 15; do check python3 scripts/render.py export 4001 4002 "${name}_patch" "$target" $z; done
+  done < <(awk -v n="$name" '$2 == n && !seen[$3]++ {print $3}' places.txt)
 fi
 
 if [[ $extras == *" old "* ]]; then
   section "An upstream database, updated with one change file of the relations with lists"
   import old base "$pbf"
+  echo "two imports with the upstream mapping, for comparison:"; python3 scripts/compare.py "${name}_base" "${name}_old" || true
   db osmium tags-filter -R "$pbf" 'r/route=*;*' 'r/network=*;*' -O -o /work/lists.osc.gz 2>/dev/null
   db bash -c "/usr/bin/time -f '%e s' imposm diff -connection postgis://postgres@localhost/${name}_old -mapping /evidence/work/patch/mapping.yaml -cachedir /work/${name}_old/cache -diffdir /work/${name}_old/diff $limit /work/lists.osc.gz 2>&1 | tail -3"
   check python3 scripts/compare.py --round "${name}_patch" "${name}_old"
