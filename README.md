@@ -29,7 +29,7 @@ A list differs from separate relations in two ways:
 
 | Extract | Members outside those relations | Different | Tile pairs away from them | Different |
 | --- | ---: | ---: | ---: | ---: |
-| Slovakia (no relations with lists) | SLO_M | 0 | SLO_T | 0 |
+| Slovakia (no relations with lists) | 100,228 | 0 | 4,652 | 0 |
 | Durham | 3,994 | 0 | 304 | 0 |
 | Denmark | 80,429 | 0 | 1,666 | 0 |
 | Germany | GER_O | GER | GER_C | GER |
@@ -83,7 +83,7 @@ A tile with such a trail has more to draw. Against *separate relations* for the 
 
 **Query plans.** On both sides, every query finds roads and route members through the same spatial and membership indexes. The rest of a plan isn't always the same: PostgreSQL may read the small `osm_routes` table whole or by another index, scan an index directly or through a bitmap, or group rows another way. It decides from estimates, which change with the number of routes and with the random sample that `ANALYZE` takes. Each query was therefore planned after 20 runs of `ANALYZE` on each side:
 
-- **Slovakia** (the same routes on both sides): 12 of 15 queries always had one plan, the same on both sides. The other 3 varied about as often on both.
+- **Slovakia** (the same routes on both sides): 12 of 15 queries always had one plan in one job and 11 of 15 in the other, the same on both sides. The others switched between plans by chance.
 - **Denmark:** 18 of 28 always had the same plan. The other 10 had two to five plans each, most of them on both sides but not equally often.
 - **Durham** (141 routes, 182 with the patch): 17 of 24 always had the same plan. The other 7 had another plan with the patch every time.
 - **Germany:** PLANGER
