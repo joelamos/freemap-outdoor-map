@@ -41,11 +41,12 @@ update existing $patch touches; echo "after touching every relation:"; check pyt
 echo; echo "## Why route_members isn't simply given multi_values: [route]"
 python3 - <<'P'
 s = open("work/patch/mapping.yaml").read()
-i = s.index("    # One row per member"); j = s.index("    columns:", i)
+i = s.index("    # Matched by `type`"); j = s.index("    columns:", i)
 values = [l for l in s[i:j].splitlines() if l.startswith("          - ")]
 open("work/simple.yaml", "w").write(s[:i] + "    multi_values: [route]\n    mapping:\n      route:\n" + "\n".join(l[2:] for l in values) + "\n" + s[j:])
 P
 mkdir -p work/simple; cp -r work/patch/sql work/simple/; cp work/simple.yaml work/simple/mapping.yaml
 import simple simple lists; update simple /evidence/work/simple/mapping.yaml edits
-for d in fresh diffed simple; do echo "$d: most rows for one member way in route_members, gen1, gen0: $(db psql -d $d -AtF ' ' -c "SELECT (SELECT max(n) FROM (SELECT count(*) n FROM osm_route_members GROUP BY osm_id, member) a), (SELECT max(n) FROM (SELECT count(*) n FROM osm_route_members_gen1 GROUP BY osm_id, member) a), (SELECT max(n) FROM (SELECT count(*) n FROM osm_route_members_gen0 GROUP BY osm_id, member) a)")"; done
+for d in fresh diffed simple; do rows=$(db psql -d $d -AtF ' ' -c "SELECT (SELECT max(n) FROM (SELECT count(*) n FROM osm_route_members GROUP BY osm_id, member) a), (SELECT max(n) FROM (SELECT count(*) n FROM osm_route_members_gen1 GROUP BY osm_id, member) a), (SELECT max(n) FROM (SELECT count(*) n FROM osm_route_members_gen0 GROUP BY osm_id, member) a)")
+  echo "$d: most rows for one member way in route_members, gen1, gen0: $rows"; [ $d = simple ] || check [ "$rows" = "1 1 1" ]; done
 exit $failed

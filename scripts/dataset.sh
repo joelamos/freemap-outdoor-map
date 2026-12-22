@@ -1,7 +1,7 @@
 #!/bin/bash
 # dataset.sh <name> <import pairs> <base|patch first> <tiles per zoom> <timing repeats> [split] [old]
 # Imports an extract with both mappings, alternating, keeps both databases, and compares
-# the tables, what the renderer reads for every way, tiles, and times.
+# the tables, what the renderer reads for every member, tiles, and times.
 #   split: also compare with separate relations in place of each relation with lists
 #   old:   also update an upstream database with one change file of those relations
 set -euo pipefail
@@ -46,10 +46,10 @@ for side in base patch; do db psql -d "${name}_$side" -AtF ', ' -c "SELECT '$sid
 section "Tables"
 check python3 scripts/compare.py "$base" "$patch" work/routes.opl
 
-section "Queries on the route tables, alternating"
+section "Queries on the route tables, alternating (two databases, the planner's own choices)"
 check scripts/serve.sh base base "$base" 4001; check scripts/serve.sh patch patch "$patch" 4002
 check python3 scripts/render.py sql "$base" 4001 "$patch" 4002 "$repeats" "out/$name"
-section "Whole tiles over HTTP, alternating"
+section "Whole tiles over HTTP, alternating (two databases, the planner's own choices)"
 check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name"
 
 section "Pictures"
@@ -57,31 +57,32 @@ while read -r place dataset target zoom cols rows; do
   if [ "$dataset" = "$name" ]; then check python3 scripts/render.py picture 4001 4002 "$patch" "$place" "$target" "$zoom" "$cols" "$rows" </dev/null; fi
 done < places.txt
 
-# From here on everything is read from one database, except the route tables.
-section "Upstream against patch: every way without a relation with lists, and tiles away from them"
+# From here on everything is read from one database, except the route tables, with rows in a
+# fixed order and without parallel workers, hash aggregation and synchronized scans.
+section "Upstream against patch: every member outside relations with lists, and tiles away from them"
 check scripts/share.sh "$base" "$base" r_base; check scripts/share.sh "$patch" "$base" r_patch
 check scripts/serve.sh base base "$base" 4001 r_base; check scripts/serve.sh patch patch "$base" 4002 r_patch
-check python3 scripts/render.py ways "$base" 4002 r_base r_patch ordinary
+check python3 scripts/render.py members "$base" 4002 r_base r_patch ordinary
 check python3 scripts/render.py tiles 4001 4002 "$patch" without "$tiles"
 python3 scripts/render.py tiles 4001 4002 "$patch" with "$tiles" any | tail -1 || failed=1
 
 if [[ $extras == *" split "* ]]; then
-  section "Separate relations (upstream mapping) against lists (patch): every way, tiles and time"
+  section "Separate relations (upstream mapping) against lists (patch): every member, tiles and time"
   db osmium cat -t node -t way /work/whole.osm.pbf -O -o /work/nw.osm.pbf 2>/dev/null
   db osmium cat -t relation -f opl /work/whole.osm.pbf 2>/dev/null | python3 scripts/split.py > work/split.opl
   db osmium cat /work/nw.osm.pbf /evidence/work/split.opl -O -o /work/split.osm.pbf 2>/dev/null
   import split base /work/split.osm.pbf
   check scripts/share.sh "${name}_split" "$base" r_split; check scripts/serve.sh base base "$base" 4001 r_split
-  check python3 scripts/render.py ways "$base" 4002 r_split r_patch all
+  check python3 scripts/render.py members "$base" 4002 r_split r_patch all
   # At z12 a way in several relations is drawn once for each on the base map, a way in one relation once.
   check python3 scripts/render.py tiles 4001 4002 "$patch" with "$tiles" 12
   check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name-separate" separate
 
-  section "Every osm_routes row twice against once: every way, tiles and exports with a legend"
+  section "Every osm_routes row twice against once: every member, tiles and exports with a legend"
   check scripts/share.sh "$patch" "$base" r_twice
   db psql -qd "$base" -c "ALTER TABLE r_twice.osm_routes DROP CONSTRAINT osm_routes_pkey" -c "INSERT INTO r_twice.osm_routes SELECT * FROM r_twice.osm_routes" -c "ANALYZE r_twice.osm_routes" -c "SELECT count(*) AS rows, count(DISTINCT (osm_id, type)) AS distinct_routes FROM r_twice.osm_routes"
   check scripts/serve.sh base patch "$base" 4001 r_twice
-  check python3 scripts/render.py ways "$base" 4002 r_twice r_patch all
+  check python3 scripts/render.py members "$base" 4002 r_twice r_patch all
   check python3 scripts/render.py tiles 4001 4002 "$patch" with "$tiles"
   for target in $(awk -v n="$name" '$2 == n && !seen[$3]++ {print $3}' places.txt); do
     for z in 14 15; do check python3 scripts/render.py export 4001 4002 "$patch" "$target" $z; done
@@ -92,10 +93,12 @@ if [[ $extras == *" old "* ]]; then
   section "An upstream database, updated with one change file of the relations with lists"
   import old base "$pbf"
   echo "two imports with the upstream mapping, for comparison:"; python3 scripts/compare.py "$base" "${name}_old" || true
-  db osmium tags-filter -R "$pbf" 'r/route=*;*' 'r/network=*;*' -O -o /work/lists.osc.gz 2>/dev/null
-  state="/work/${name}_old/diff/last.state.txt"; echo "last.state.txt before: $(db grep -i sequence $state || echo none)"
+  # /work/routes.osm.pbf has the relations with type=route and nothing else.
+  db osmium tags-filter -R /work/routes.osm.pbf 'r/route=*;*' 'r/network=*;*' -O -o /work/lists.osc.gz 2>/dev/null
+  state="/work/${name}_old/diff/last.state.txt"; echo "last.state.txt before: $(db grep -i sequence $state)"; db cp -p $state $state.saved
   db bash -c "/usr/bin/time -f '%e s' imposm diff -connection postgis://postgres@localhost/${name}_old -mapping /evidence/work/patch/mapping.yaml -cachedir /work/${name}_old/cache -diffdir /work/${name}_old/diff $limit /work/lists.osc.gz 2>&1 | tail -3"
-  echo "last.state.txt after: $(db grep -i sequence $state || echo none) (a change file without a state resets it, so keep a copy)"
+  echo "last.state.txt after: $(db grep -i sequence $state) (a change file without a state resets it)"
+  db mv $state.saved $state; echo "last.state.txt restored: $(db grep -i sequence $state)"
   check python3 scripts/compare.py --round "$patch" "${name}_old"
 fi
 exit $failed

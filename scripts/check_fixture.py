@@ -11,7 +11,7 @@ import sys
 from collections import Counter
 
 from fixture import CASES, SINGLE
-from lib import query
+from lib import MODES, query
 
 RANK = "inrl"
 
@@ -45,7 +45,7 @@ for i, (route, network, pairs) in enumerate(CASES + SINGLE):
     elif got.get(i, Counter()) != expected:
         print(f"note route={route!r}: the repeated value has an identical second row in osm_routes")
     for t, m in members.items():
-        if m.get(i, Counter()) != (Counter({(1,): 1}) if pairs else Counter()):
+        if m.get(i, Counter()) != (Counter({(1,): 1}) if any(mode in MODES for mode, _ in pairs) else Counter()):
             problems.append(f"{t} has {[n for n, in m.get(i, Counter())]} rows per member")
     if problems:
         failures += 1

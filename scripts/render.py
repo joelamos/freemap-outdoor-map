@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """What the renderer draws and how long it takes, for two databases side by side.
 
-render.py ways <db> <port> <schema a> <schema b> <all|ordinary>
-    Runs the renderer's own marking, label and legend queries for every way at once and
-    compares each way's colours, offsets and labels. `ordinary` leaves out the ways of
-    relations with lists.
+render.py members <db> <port> <schema a> <schema b> <all|ordinary>
+    Runs the renderer's own marking, label and legend queries for every route member (a way
+    or node) at once and compares each one's colours, offsets and labels. `ordinary` leaves
+    out the members of relations with lists.
 render.py tiles <port a> <port b> <db> <with|without> <per zoom> [may differ]
     Compares the PNG bytes of tiles with, or without, a relation with lists near them.
     Fails on a difference, except on the whole map at the zooms that may differ, or
@@ -182,7 +182,7 @@ def logged(db):
         switch(f'ALTER DATABASE "{db}" RESET log_statement')
 
 
-def ways(db, port, a, b, which):
+def members(db, port, a, b, which):
     x, y = tile_of(48.7, 19.1, 9)  # any place will do, as the bounds are taken out again
     with logged(db):
         found = {f"z{z}{'+' if z == 12 else ''} marking": s for z in (9, 10, 11, 12)
@@ -200,7 +200,7 @@ def ways(db, port, a, b, which):
             SELECT (SELECT count(*) FROM a), (SELECT count(*) FROM b), (SELECT count(*) FROM (TABLE a EXCEPT ALL TABLE b) AS gone),
                    (SELECT count(*) FROM (TABLE b EXCEPT ALL TABLE a) AS new)""")[0]
         failed += gone + new
-        print(f"{name:<14} {na} ways, " + ("identical" if not gone + new else f"DIFFERENT: {nb} in the other, {gone} only in {a}, {new} only in {b}"), flush=True)
+        print(f"{name:<14} {na} members, " + ("identical" if not gone + new else f"DIFFERENT: {nb} in the other, {gone} only in {a}, {new} only in {b}"), flush=True)
     sys.exit(failed > 0)
 
 
@@ -266,4 +266,4 @@ def picture(port_a, port_b, db, name, target, z, cols, rows):
 
 
 if __name__ == "__main__":
-    {f.__name__: f for f in (ways, tiles, export, sql, bench, picture)}[sys.argv[1]](*sys.argv[2:])
+    {f.__name__: f for f in (members, tiles, export, sql, bench, picture)}[sys.argv[1]](*sys.argv[2:])

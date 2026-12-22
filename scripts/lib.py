@@ -34,8 +34,8 @@ def relations(opl):
 
 
 def tokens(value):
-    """The distinct trimmed values of a list, in order."""
-    return list(dict.fromkeys(t for t in (v.strip() for v in value.split(";")) if t))
+    """The distinct trimmed values of a list, in order. Without a semicolon, the value as it is."""
+    return list(dict.fromkeys(t for t in (v.strip() for v in value.split(";")) if t)) if ";" in value else [value]
 
 
 def is_list(tags):
@@ -48,7 +48,7 @@ def separate(tags):
     kind = {"hiking": "w", "foot": "w", "running": "w", "bicycle": "c", "mtb": "c", "horse": "h"}
     for mode in tokens(tags["route"]):
         if mode in MODES:
-            own = [n for n in tokens(tags.get("network", "")) if mode in kind and re.fullmatch(f"[inrl]{kind[mode]}n", n)]
+            own = [n for n in tokens(tags.get("network", "") + ";") if mode in kind and re.fullmatch(f"[inrl]{kind[mode]}n", n)]
             yield from ((mode, n) for n in own or [None])
 
 

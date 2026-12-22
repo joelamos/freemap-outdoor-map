@@ -114,10 +114,10 @@ cut = {i for i, _, ms, _ in relations(opl) if any(m[0] == "w" and m.split("@")[0
 print(f"{len(missing)} relations not imported ({len(lists & set(missing))} with a list), {len(set(missing) - cut)} of them with all their ways in the extract", *sorted(set(missing) - cut)[:10])
 bad += len(set(missing) - cut)
 
-multiplicity = {i: Counter(m[1:].split("@")[0] for m in ms if m[0] == "w") for i, _, ms, _ in relations(opl) if i in lists}
+multiplicity = Counter((OFFSET - i, m[1:].split("@")[0]) for i, _, ms, _ in relations(opl) if i in lists and i in got for m in ms if m[0] == "w")
 for t in ("osm_route_members", "osm_route_members_gen1", "osm_route_members_gen0"):
-    rows = query(patch, f"SELECT osm_id, member, count(*) FROM {t} WHERE type = 1 AND osm_id = ANY(%s) GROUP BY 1, 2", ([OFFSET - i for i in lists],))
-    extra = [r for r in rows if r[2] != multiplicity[OFFSET - r[0]][str(abs(r[1]))]]
-    print(f"{t}: {len(rows)} member ways of relations with lists, {len(extra)} with more or fewer rows than memberships", *extra[:5])
-    bad += len(extra)
+    rows = {(i, str(abs(m))): n for i, m, n in query(patch, f"SELECT osm_id, member, count(*) FROM {t} WHERE type = 1 AND osm_id = ANY(%s) GROUP BY 1, 2", ([OFFSET - i for i in lists],))}
+    off = [k for k in rows.keys() | multiplicity.keys() if rows.get(k) != multiplicity.get(k)]
+    print(f"{t}: {len(multiplicity)} member ways of relations with lists, {len(off)} missing or with more or fewer rows than memberships", *off[:5])
+    bad += len(off)
 sys.exit(bool(bad or wrong))

@@ -8,7 +8,8 @@ import sys
 from xml.sax.saxutils import quoteattr
 
 CASES = [
-    # route, network -> the equivalent (route, network) pairs
+    # route, network -> the equivalent (route, network) pairs. Where one kind of route has
+    # several networks, the widest gives the row.
     ("bicycle;foot", "rcn;rwn", [("bicycle", "rcn"), ("foot", "rwn")]),
     ("foot;bicycle", "rcn;rwn", [("bicycle", "rcn"), ("foot", "rwn")]),
     (" mtb ; hiking ", " nwn ; ncn ", [("mtb", "ncn"), ("hiking", "nwn")]),
@@ -21,6 +22,7 @@ CASES = [
     ("hiking", "lcn;iwn", [("hiking", "iwn")]),
     ("bicycle;foot", "rcn", [("bicycle", "rcn"), ("foot", None)]),
     ("bicycle;foot", "rwn", [("bicycle", None), ("foot", "rwn")]),
+    ("bicycle;foot", " rwn ", [("bicycle", None), ("foot", "rwn")]),
     ("bicycle;foot", None, [("bicycle", None), ("foot", None)]),
     ("bicycle;foot", "PTTK", [("bicycle", None), ("foot", None)]),
     ("mtb;hiking;horse", "lwn;lcn;lhn", [("mtb", "lcn"), ("hiking", "lwn"), ("horse", "lhn")]),
@@ -30,11 +32,19 @@ CASES = [
     ("hiking;ski", "nwn", [("hiking", "nwn"), ("ski", None)]),
     ("bicycle", "lcn;ncn", [("bicycle", "lcn"), ("bicycle", "ncn")]),
     ("hiking", "rwn;iwn", [("hiking", "rwn"), ("hiking", "iwn")]),
+    # `lwn` is a kind of line of its own, so separate `rwn` and `lwn` relations give a solid
+    # and a dashed line. A list gives one line, as for `rwn` alone: the one exception.
+    ("hiking", "rwn;lwn", [("hiking", "rwn")]),
+    # `__any__` is the importer's wildcard, and just another unknown value here.
+    ("foot;__any__", "rwn", [("foot", "rwn")]),
     ("bus;tram", "rcn;rwn", []),
     ("bicycle_road", "rcn", []),
 ]
 SINGLE = [(r, n, [(r, n)]) for r in ("hiking", "bicycle", "ski", "horse", "piste", "foot", "mtb", "running")
           for n in (None, "rwn", "ncn", "lwn", "PTTK")]
+# Values without a semicolon stay as they are, spaces included.
+SINGLE += [(r, n, [(r, n)]) for r, n in ((" foot ", "rwn"), ("foot", " rwn "), ("foot", ""), (" foot ", " rwn "))]
+SINGLE += [(" foot ", "rcn;rwn", [(" foot ", "rcn;rwn")])]
 COLOURS = ["red", "blue", "green", "yellow", None]
 
 

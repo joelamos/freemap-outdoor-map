@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """count.py <limit.geojson>: route relations with a list in `route`, from a copy of the
-planet (https://qlever.dev), worldwide and centred in Freemap's area."""
+planet (https://qlever.dev), worldwide and centred in Freemap's area. Then all relations
+with several networks for one kind of route, whatever their `route`, from Taginfo."""
 import json
 import re
 import sys
@@ -20,10 +21,15 @@ SELECT ?r ?route ?network ?c WHERE {{
   ?r geo:hasGeometry/geo:asWKT ?g . BIND(geof:centroid(?g) AS ?c)
 }}"""
 
-request = urllib.request.Request("https://qlever.dev/api/osm-planet",
-                                 urllib.parse.urlencode({"query": QUERY}).encode(),
-                                 {"Accept": "application/sparql-results+json", "User-Agent": "osm-tag-research"})
-rows = json.load(urllib.request.urlopen(request, timeout=120))["results"]["bindings"]
+
+
+def fetch(url, data=None, **headers):
+    request = urllib.request.Request(url, data, {"User-Agent": "osm-tag-research", **headers})
+    return json.load(urllib.request.urlopen(request, timeout=120))
+
+
+rows = fetch("https://qlever.dev/api/osm-planet", urllib.parse.urlencode({"query": QUERY}).encode(),
+             Accept="application/sparql-results+json")["results"]["bindings"]
 features = json.load(open(sys.argv[1]))
 polygons = []
 for f in features.get("features", [features]):
@@ -47,3 +53,13 @@ print(f"{len(found)} relations worldwide with a list that has a mapped kind of r
 print(f"{len(here)} of them centred in {sys.argv[1].split('/')[-1]}, {sum(';' in r.get('network', {}).get('value', '') for r in here)} of those with a list of networks")
 print(f"{sum(len(set(t)) < len(t) for t in (tokens(r['route']['value']) for r in found.values()))} worldwide repeat a value")
 print("most common in the area:", *(f"{v} ({n})" for v, n in Counter(r["route"]["value"] for r in here).most_common(6)))
+
+values, page = [], None
+while page is None or len(values) < page["total"]:
+    page = fetch("https://taginfo.openstreetmap.org/api/4/key/values?" + urllib.parse.urlencode(
+        {"key": "network", "filter": "relations", "query": ";", "sortname": "count", "sortorder": "desc", "rp": 999, "page": len(values) // 999 + 1}))
+    values += page["data"]
+print(f"\nAll {len(values)} lists in `network` on relations of any kind, Taginfo {page['data_until'][:10]}:")
+for kind, letter in (("walking", "w"), ("cycling", "c"), ("riding", "h")):
+    several = {v["value"]: v["count"] for v in values if len({t for t in tokens(v["value"]) if re.fullmatch(f"[inrl]{letter}n", t)}) > 1}
+    print(f"{sum(several.values())} relations with several {kind} networks", *(f"{v} ({n})" for v, n in several.items()))

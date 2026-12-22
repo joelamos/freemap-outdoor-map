@@ -23,8 +23,9 @@ relation(202, lambda r: None)  # a relation with lists is deleted
 relation(505, tag("route", "foot;bicycle"))  # a repeated value goes
 relation(606, tag("route", "foot;foot;bicycle;foot"))  # and appears
 relation(909, tag("route", "bicycle;foot"))  # a single value becomes a list
-relation(1515, tag("route", "hiking"))  # a list becomes a single value
-relation(2424, tag("route", "hiking;mtb;horse"))
+relation(1616, tag("route", "hiking"))  # a list becomes a single value
+relation(1212, tag("route", "bicycle;__any__"))  # the importer's wildcard appears
+relation(2727, tag("route", "hiking;mtb;horse"))
 # only the geometry of a member of relation 303 changes
 s = re.sub(r'(<node id="8") version="1"( timestamp="[^"]*") lat="[^"]*"', r'\1 version="2"\2 lat="48.7049"', s)
 s = s.replace("</osm>", '<relation id="9001" version="1" timestamp="2026-01-01T00:00:00Z"><member type="way" ref="1" role=""/>'

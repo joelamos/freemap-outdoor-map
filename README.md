@@ -18,7 +18,7 @@ Each relation with lists was replaced by the equivalent separate relations, one 
 | Denmark | 4 | 80,841 | 0 | 1,024 | z12 base map only |
 | Germany | GER | GER | GER | GER | GER |
 
-At z12 the base map draws a road once for each route relation it belongs to. That happens today with separate relations. A relation with lists is one relation, so its roads are drawn once. On the made-up relations that changes 3% of a tile's pixels, along the edges of the lines.
+At z12 the base map draws a road once for each route relation it belongs to. That happens today with separate relations. A relation with lists is one relation, so its roads are drawn once.
 
 Single-value relations and 23 kinds of list, such as spaces, empty and unknown values, and any order, are checked on [made-up relations](results/fixture.txt). With the upstream mapping, 21 of those 63 cases fail.
 
