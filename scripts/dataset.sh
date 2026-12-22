@@ -1,8 +1,9 @@
 #!/bin/bash
-# dataset.sh <name> <import pairs> <base|patch first> <tiles per zoom> <timing repeats> [split] [old]
+# dataset.sh <name> <import pairs> <base|patch first> <tiles per zoom> <timing repeats> [split] [old] [imports]
 # Imports an extract with both mappings, alternating, keeps both databases, and compares
 # the tables, what the renderer reads for every member, tiles, and times.
 #   split: also compare with separate relations in place of each relation with lists
+#   imports: stop after comparing the tables
 #   old:   also update an upstream database with one change file of those relations
 set -euo pipefail
 cd "$(dirname "$0")/.."; name=$1 pairs=$2 first=$3 tiles=$4 repeats=$5; shift 5; extras=" $* "; base=${name}_base patch=${name}_patch
@@ -23,8 +24,12 @@ sys.path.insert(0, "scripts")
 from lib import OFFSET, is_list, relations
 lists = [(i, t) for i, t, _, _ in relations("work/routes.opl") if is_list(t)]
 json.dump([OFFSET - i for i, _ in lists], open("work/lists.json", "w"))
+first = (next((m.split("@")[0] for m in ms if m[0] in "nw"), "") for _, _, ms, _ in relations("work/routes.opl"))
+print(*sorted({m for m in first if m.startswith("n")}), sep="\n", file=open("work/first.txt", "w"))
 print(len(lists), "relations with lists:", collections.Counter((t["route"], t.get("network")) for _, t in lists).most_common(12))
 P
+db osmium getid -i /evidence/work/first.txt -f opl /work/whole.osm.pbf 2>/dev/null | cut -d' ' -f1 > work/nodes.txt || true
+echo "relations that start with a node: $(grep -c n work/first.txt || true) such nodes, $(grep -c n work/nodes.txt || true) of them in the extract"
 
 section "Imports, alternating"
 other=patch; [ "$first" = patch ] && other=base
@@ -46,6 +51,7 @@ for side in base patch; do db psql -d "${name}_$side" -AtF ', ' -c "SELECT '$sid
 
 section "Tables"
 check python3 scripts/compare.py "$base" "$patch" work/routes.opl
+[[ $extras != *" imports "* ]] || exit $failed
 
 section "Queries on the route tables, alternating (two databases, the planner's own choices)"
 check scripts/serve.sh base base "$base" 4001; check scripts/serve.sh patch patch "$patch" 4002

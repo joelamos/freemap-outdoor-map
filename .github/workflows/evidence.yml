@@ -79,6 +79,7 @@ jobs:
           if [ "${{ matrix.dataset }}" = germany ]; then sudo rm -rf /usr/share/dotnet /usr/local/lib/android /usr/share/swift /opt/ghc /usr/local/.ghcup; fi
           # Swap only when memory really runs out. dataset.sh prints how much it was used.
           sudo sysctl -q vm.swappiness=1
+          if [ -n "${{ matrix.maintenance }}" ]; then sudo swapoff -a; export MAINTENANCE_MEM=${{ matrix.maintenance }}; fi
           nproc; free -h; df -h / | tail -1; lscpu | grep 'Model name'
           scripts/up.sh
       - run: |
@@ -137,4 +138,18 @@ jobs:
         include:
           - { dataset: germany, path: europe/germany, args: "1 base 200 40 split", suffix: -1 }
           - { dataset: germany, path: europe/germany, args: "1 patch 100 40", suffix: -2 }
+    steps: *steps
+
+  # Germany's imports without any swap, and with less memory for building indexes to make up for it.
+  imports:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'imports')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dataset: germany, path: europe/germany, args: "1 base 0 0 imports", maintenance: 256MB, suffix: -imports-1 }
+          - { dataset: germany, path: europe/germany, args: "1 patch 0 0 imports", maintenance: 256MB, suffix: -imports-2 }
     steps: *steps

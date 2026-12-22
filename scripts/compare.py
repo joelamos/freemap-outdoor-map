@@ -108,10 +108,15 @@ for i, t in tags.items():
     elif got[i] != want:
         wrong.append((i, t["route"], t.get("network"), dict(got[i])))
 print(f"{sum(map(len, got.values()))} route rows checked against the tags, {len(wrong)} wrong", *wrong[:10])
-# imposm skips a relation when the extract lacks one of its ways.
-present = set(open("work/ways.txt").read().split())
-cut = {i for i, _, ms, _ in relations(opl) if any(m[0] == "w" and m.split("@")[0] not in present for m in ms)}
-print(f"{len(missing)} relations not imported ({len(lists & set(missing))} with a list), {len(set(missing) - cut)} of them with all their ways in the extract", *sorted(set(missing) - cut)[:10])
+# imposm skips a relation when the extract lacks one of its ways, and with -limitto also
+# when it lacks the first node or way among its members.
+present = set(open("work/ways.txt").read().split()) | set(open("work/nodes.txt").read().split())
+cut = set()
+for i, _, ms, _ in relations(opl):
+    ms = [m.split("@")[0] for m in ms if m[0] in "nw"]
+    if any(m not in present for m in ms[:1] + [m for m in ms if m[0] == "w"]):
+        cut.add(i)
+print(f"{len(missing)} relations not imported ({len(lists & set(missing))} with a list), {len(set(missing) - cut)} of them although the extract has their ways and first member", *sorted(set(missing) - cut)[:10])
 bad += len(set(missing) - cut)
 
 multiplicity = Counter((OFFSET - i, m[1:].split("@")[0]) for i, _, ms, _ in relations(opl) if i in lists and i in got for m in ms if m[0] == "w")
