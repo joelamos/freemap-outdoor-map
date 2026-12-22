@@ -59,7 +59,7 @@ On the made-up relations, a diff that adds, edits and removes lists gives the sa
 
 New and edited relations with lists appear as soon as `imposm run` uses the new mapping. A re-import adds the existing ones.
 
-As an experiment, one change file with only those relations also gave the same tables as a new import (to 10 cm), in OLDDUR s for Durham and OLDDEN s for Denmark. It was only tested with the same extract that the database was made from, not on a database that `imposm run` had kept up to date:
+As an experiment, one change file with only those relations also gave the same tables as a new import (to 10 cm), in 0.6 s for Durham and 1.4 s for Denmark. It was only tested with the same extract that the database was made from, not on a database that `imposm run` had kept up to date:
 
 ```sh
 osmium tags-filter -R extract.osm.pbf r/type=route -o routes.osm.pbf
@@ -79,11 +79,16 @@ COSTTABLE
 
 For tiles, one database holds both sets of route tables, and PostgreSQL chooses its own plans. "With such a trail" is the tile with the most vertices of relations with lists, "without" the tile where the most route members start, away from those relations. Tiles were also timed from the two complete databases, where a plan for another table can differ by chance as well.
 
-A tile with such a trail has more to draw. Against *separate relations* for the same trail, SEPARATE. That comparison uses the controlled ordering described above, with its restrictions on plans.
+A tile with such a trail has more to draw. Against *separate relations* for the same trail, it takes between 0.8% less and 0.4% more in Denmark, and SEPGER in Germany. That comparison uses the controlled ordering described above, with its restrictions on plans.
 
-**Query plans.** PLANINDEXES The plans aren't always the same: PostgreSQL may read the small `osm_routes` table whole or by another index, scan an index directly or through a bitmap, or group rows another way. It decides from estimates, which change with the number of routes and with the random sample that `ANALYZE` takes. Each query was therefore planned after 20 runs of `ANALYZE` on each side:
+**Query plans.** On both sides, every query finds roads and route members through the same spatial and membership indexes. The rest of a plan isn't always the same: PostgreSQL may read the small `osm_routes` table whole or by another index, scan an index directly or through a bitmap, or group rows another way. It decides from estimates, which change with the number of routes and with the random sample that `ANALYZE` takes. Each query was therefore planned after 20 runs of `ANALYZE` on each side:
 
-PLANNOISE
+- **Slovakia** (the same routes on both sides): 12 of 15 queries always had one plan, the same on both sides. The other 3 varied about as often on both.
+- **Denmark:** 18 of 28 always had the same plan. The other 10 had two to five plans each, most of them on both sides but not equally often.
+- **Durham** (141 routes, 182 with the patch): 17 of 24 always had the same plan. The other 7 had another plan with the patch every time.
+- **Germany:** PLANGER
+
+The plans are in the `-plans.txt` and `-shapes.txt` files in [results](results).
 
 **Swapping.** None of the runs swapped.
 
