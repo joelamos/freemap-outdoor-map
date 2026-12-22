@@ -8,9 +8,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."; name=$1 pairs=$2 first=$3 tiles=$4 repeats=$5; shift 5; extras=" $* "; base=${name}_base patch=${name}_patch
 db() { docker exec freemap-db "$@"; }
 pbf=/evidence/data/$name.osm.pbf; limit="-limitto /evidence/work/patch/limit-europe.geojson -limittocachebuffer 10000"
-import() { sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null; db /evidence/scripts/import.sh "${name}_$1" "$2" "$3" $limit; df -h --output=used,avail / | tail -1 | sed 's/^/  disk used, free: /'; }
+import() { sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null; db /evidence/scripts/import.sh "${name}_$1" "$2" "$3" $limit; df -h --output=used,avail / | tail -1 | sed 's/^/  disk used, free: /'; swapped; }
 failed=0; check() { "$@" || failed=1; }
 section() { echo; echo "## $*"; }
+swapped() { echo "  pages swapped in, out since boot: $(awk '/^pswp/ {printf "%s ", $2}' /proc/vmstat)"; }
 
 section "Extract"
 db osmium fileinfo -g header.option.osmosis_replication_timestamp "$pbf"
@@ -50,7 +51,7 @@ section "Queries on the route tables, alternating (two databases, the planner's 
 check scripts/serve.sh base base "$base" 4001; check scripts/serve.sh patch patch "$patch" 4002
 check python3 scripts/render.py sql "$base" 4001 "$patch" 4002 "$repeats" "out/$name"
 section "Whole tiles over HTTP, alternating (two databases, the planner's own choices)"
-check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name"
+check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name"; swapped
 
 section "How the planner reads the route tables, after ANALYZE 20 times on each side"
 check python3 scripts/render.py plans "$base" "$patch"

@@ -4,77 +4,77 @@
 0 relations with lists: []
 
 ## Imports, alternating
-slovakia_base import: 137.28 s wall, 280.83 s user, 1459 MiB peak
+slovakia_base import: 169.31 s wall, 363.84 s user, 1468 MiB peak
   disk used, free:   44G  102G
-slovakia_patch import: 141.38 s wall, 279.52 s user, 1435 MiB peak
+slovakia_patch import: 172.57 s wall, 366.03 s user, 1376 MiB peak
   disk used, free:   46G   99G
-slovakia_patch import: 133.68 s wall, 278.31 s user, 1431 MiB peak
+slovakia_patch import: 172.88 s wall, 361.67 s user, 1355 MiB peak
   disk used, free:   46G   99G
-slovakia_base import: 136.83 s wall, 276.48 s user, 1365 MiB peak
+slovakia_base import: 169.06 s wall, 355.63 s user, 1504 MiB peak
   disk used, free:   46G   99G
-slovakia_base import: 134.29 s wall, 277.02 s user, 1402 MiB peak
+slovakia_base import: 166.82 s wall, 355.30 s user, 1447 MiB peak
   disk used, free:   46G   99G
-slovakia_patch import: 134.38 s wall, 276.75 s user, 1367 MiB peak
+slovakia_patch import: 168.57 s wall, 357.52 s user, 1418 MiB peak
   disk used, free:   46G   99G
-slovakia_patch import: 136.13 s wall, 275.64 s user, 1352 MiB peak
+slovakia_patch import: 169.11 s wall, 358.54 s user, 1564 MiB peak
   disk used, free:   46G   99G
-slovakia_base import: 135.62 s wall, 279.77 s user, 1551 MiB peak
+slovakia_base import: 169.65 s wall, 360.59 s user, 1379 MiB peak
   disk used, free:   46G   99G
-base wall median 136.2 [134.3-137.3] s; user median 278.4 [276.5-280.8] s; peak memory median 1430.5 [1365.0-1551.0] MiB; 4 runs
-patch wall median 135.3 [133.7-141.4] s; user median 277.5 [275.6-279.5] s; peak memory median 1399.0 [1352.0-1435.0] MiB; 4 runs
+base wall median 169.2 [166.8-169.7] s; user median 358.1 [355.3-363.8] s; peak memory median 1457.5 [1379.0-1504.0] MiB; 4 runs
+patch wall median 170.8 [168.6-172.9] s; user median 360.1 [357.5-366.0] s; peak memory median 1397.0 [1355.0-1564.0] MiB; 4 runs
 
 ## Size
-base: database 2642810547 B, route tables 139485184 B, 5492 routes, 162369 members
-patch: database 2642958003 B, route tables 139542528 B, 5492 routes, 162369 members
+base: database 2643170995 B, route tables 139542528 B, 5492 routes, 162369 members
+patch: database 2643007155 B, route tables 139509760 B, 5492 routes, 162369 members
 
 ## Tables
 22 of 31 tables identical, 7 more with the rings in another order: osm_buildings, osm_landcovers, osm_places, osm_power_generators, osm_waterareas, osm_waterareas_gen0, osm_waterareas_gen1; 7925784 rows in all tables upstream
 5889 relations with a single mapped route value, 0 with a list
-osm_landcovers_gen0: 20999 -> 20999 rows, total area -0.00038%
-osm_landcovers_gen1: 75796 -> 75796 rows, total area +0.00001%
+osm_landcovers_gen0: 20999 -> 20999 rows, total area +0.00000%
+osm_landcovers_gen1: 75796 -> 75796 rows, total area -0.00009%
 5492 route rows checked against the tags, 0 wrong
 397 relations not imported (0 with a list), 0 of them with all their ways in the extract
-osm_route_members: 0 member ways of relations with lists, 0 with more or fewer rows than memberships
-osm_route_members_gen1: 0 member ways of relations with lists, 0 with more or fewer rows than memberships
-osm_route_members_gen0: 0 member ways of relations with lists, 0 with more or fewer rows than memberships
+osm_route_members: 0 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+osm_route_members_gen1: 0 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+osm_route_members_gen0: 0 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
 
-## Queries on the route tables, alternating
-control z9 marking, 35 -> 35 rows          upstream    34.89 ms [34.63-35.24]  patch    35.05 ms [34.77-35.34]    +0.4%
-control z10 marking, 108 -> 108 rows       upstream    43.56 ms [43.07-43.86]  patch    43.31 ms [42.84-43.71]    -0.6%
-control z11 marking, 811 -> 811 rows       upstream    69.36 ms [69.15-69.58]  patch    69.07 ms [68.86-69.27]    -0.4%
-control z12 marking, 797 -> 797 rows       upstream    61.55 ms [61.24-61.79]  patch    61.66 ms [61.50-62.02]    +0.2%
-control z12 roads, 32902 -> 32902 rows     upstream   101.12 ms [100.44-101.74]  patch   101.17 ms [100.78-101.79]    +0.0%
-control z13 marking, 438 -> 438 rows       upstream    35.30 ms [35.05-35.59]  patch    35.31 ms [35.19-35.70]    +0.0%
-control z14 labels, 745 -> 745 rows        upstream    56.40 ms [56.09-56.74]  patch    56.45 ms [56.00-56.96]    +0.1%
-control z14 marking, 191 -> 191 rows       upstream    19.21 ms [19.10-19.29]  patch    19.28 ms [19.19-19.37]    +0.4%
-control z14 roads, 3467 -> 3467 rows       upstream    45.38 ms [45.19-45.74]  patch    45.16 ms [44.99-45.45]    -0.5%
-control z15 labels, 149 -> 149 rows        upstream    16.63 ms [16.57-16.70]  patch    16.64 ms [16.57-16.67]    +0.0%
-control z15 marking, 69 -> 69 rows         upstream     8.87 ms [8.82-8.88]  patch     8.86 ms [8.83-8.90]    -0.2%
-control z15 roads, 384 -> 384 rows         upstream     3.21 ms [3.16-3.24]  patch     3.20 ms [3.14-3.22]    -0.1%
-control z16 labels, 140 -> 140 rows        upstream    10.11 ms [10.07-10.19]  patch    10.11 ms [10.09-10.19]    +0.0%
-control z16 marking, 11 -> 11 rows         upstream     1.92 ms [1.87-1.93]  patch     1.92 ms [1.88-1.93]    +0.0%
-control z16 roads, 477 -> 477 rows         upstream     3.43 ms [3.40-3.46]  patch     3.42 ms [3.38-3.45]    -0.3%
+## Queries on the route tables, alternating (two databases, the planner's own choices)
+control z9 marking, 35 -> 35 rows          upstream    45.30 ms [45.06-45.60]  patch    45.22 ms [45.03-45.57]    -0.2%
+control z10 marking, 108 -> 108 rows       upstream    57.66 ms [56.89-57.99]  patch    57.63 ms [56.99-58.16]    -0.1%
+control z11 marking, 811 -> 811 rows       upstream    93.13 ms [92.71-93.46]  patch    92.75 ms [92.41-92.97]    -0.4%
+control z12 marking, 797 -> 797 rows       upstream    86.02 ms [85.60-86.40]  patch    85.26 ms [84.11-85.78]    -0.9%
+control z12 roads, 32902 -> 32902 rows     upstream   136.31 ms [135.62-137.49]  patch   137.14 ms [136.33-138.04]    +0.6%
+control z13 marking, 438 -> 438 rows       upstream    50.25 ms [49.87-50.58]  patch    48.52 ms [48.27-48.99]    -3.4%
+control z14 labels, 745 -> 745 rows        upstream    78.25 ms [77.81-78.50]  patch    78.13 ms [77.74-78.47]    -0.2%
+control z14 marking, 191 -> 191 rows       upstream    26.92 ms [26.80-27.10]  patch    26.83 ms [26.72-26.97]    -0.3%
+control z14 roads, 3467 -> 3467 rows       upstream    57.51 ms [57.26-57.77]  patch    57.49 ms [57.14-57.87]    -0.0%
+control z15 labels, 149 -> 149 rows        upstream    23.33 ms [23.16-23.52]  patch    23.25 ms [23.09-23.50]    -0.4%
+control z15 marking, 69 -> 69 rows         upstream    12.22 ms [12.17-12.28]  patch    12.21 ms [12.17-12.26]    -0.1%
+control z15 roads, 384 -> 384 rows         upstream     4.39 ms [4.36-4.45]  patch     4.37 ms [4.34-4.41]    -0.5%
+control z16 labels, 140 -> 140 rows        upstream    14.54 ms [14.46-14.62]  patch    14.49 ms [14.44-14.58]    -0.4%
+control z16 marking, 11 -> 11 rows         upstream     3.99 ms [3.96-4.00]  patch     4.00 ms [3.97-4.03]    +0.2%
+control z16 roads, 477 -> 477 rows         upstream     4.73 ms [4.71-4.78]  patch     4.72 ms [4.68-4.75]    -0.2%
 
-## Whole tiles over HTTP, alternating
-control z9 280/177                         upstream    95.27 ms [94.06-97.92]  patch    95.21 ms [94.55-98.27]    -0.1%
-control z10 560/355                        upstream    66.69 ms [64.00-69.96]  patch    67.39 ms [64.01-71.29]    +1.1%
-control z11 1121/710                       upstream    99.96 ms [98.30-105.50]  patch   100.22 ms [98.39-105.00]    +0.3%
-control z12 2242/1421                      upstream   438.84 ms [432.79-445.30]  patch   435.39 ms [432.69-443.97]    -0.8%
-control z13 4485/2842                      upstream   295.63 ms [293.84-298.13]  patch   298.11 ms [294.57-301.39]    +0.8%
-control z14 8970/5685                      upstream  1323.73 ms [1312.19-1333.88]  patch  1321.55 ms [1307.69-1328.43]    -0.2%
-control z15 18026/11268                    upstream    88.27 ms [86.72-90.34]  patch    87.75 ms [86.35-89.74]    -0.6%
-control z16 35871/22736                    upstream    83.53 ms [81.36-84.59]  patch    82.74 ms [81.76-84.83]    -0.9%
+## Whole tiles over HTTP, alternating (two databases, the planner's own choices)
+control z9 280/177                         upstream   128.09 ms [125.51-130.78]  patch   127.95 ms [126.19-130.69]    -0.1%
+control z10 560/355                        upstream    84.83 ms [82.06-88.26]  patch    86.22 ms [82.52-88.13]    +1.6%
+control z11 1121/710                       upstream   133.39 ms [129.43-137.94]  patch   132.27 ms [129.28-137.91]    -0.8%
+control z12 2242/1421                      upstream   521.60 ms [517.24-530.63]  patch   518.76 ms [511.93-526.24]    -0.5%
+control z13 4485/2842                      upstream   359.42 ms [352.98-364.24]  patch   359.42 ms [356.38-364.64]    +0.0%
+control z14 8970/5685                      upstream  1875.55 ms [1858.91-1892.56]  patch  1874.20 ms [1851.65-1892.24]    -0.1%
+control z15 18026/11268                    upstream   112.37 ms [110.88-114.71]  patch   113.06 ms [109.68-114.61]    +0.6%
+control z16 35871/22736                    upstream   103.56 ms [102.32-105.15]  patch   103.73 ms [102.20-107.07]    +0.2%
 
 ## Pictures
 control: 49.1530, 20.0800, z13
 
-## Upstream against patch: every way without a relation with lists, and tiles away from them
-z9 marking     6958 ways, identical
-z10 marking    25475 ways, identical
-z11 marking    80770 ways, identical
-z12+ marking   100228 ways, identical
-z14+ labels    100228 ways, identical
-legend labels  100228 ways, identical
+## Upstream against patch: every member outside relations with lists, and tiles away from them
+z9 marking     6958 members, identical
+z10 marking    25475 members, identical
+z11 marking    80770 members, identical
+z12+ marking   100228 members, identical
+z14+ labels    100228 members, identical
+legend labels  100228 members, identical
 routes only z9: 35 of 35 tiles identical
 routes only z10: 106 of 106 tiles identical
 routes only z11: 300 of 300 tiles identical

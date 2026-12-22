@@ -1,0 +1,96 @@
+
+## Extract
+2026-12-21T21:22:51Z
+0 relations with lists: []
+
+## Imports, alternating
+slovakia_patch import: 137.25 s wall, 283.55 s user, 1455 MiB peak
+  disk used, free:   44G  102G
+slovakia_base import: 140.18 s wall, 283.50 s user, 1374 MiB peak
+  disk used, free:   46G   99G
+slovakia_base import: 136.90 s wall, 283.79 s user, 1374 MiB peak
+  disk used, free:   46G   99G
+slovakia_patch import: 140.44 s wall, 286.56 s user, 1351 MiB peak
+  disk used, free:   46G   99G
+slovakia_patch import: 138.84 s wall, 286.93 s user, 1446 MiB peak
+  disk used, free:   46G   99G
+slovakia_base import: 138.68 s wall, 281.97 s user, 1388 MiB peak
+  disk used, free:   46G   99G
+slovakia_base import: 136.19 s wall, 283.26 s user, 1426 MiB peak
+  disk used, free:   46G   99G
+slovakia_patch import: 135.85 s wall, 282.04 s user, 1452 MiB peak
+  disk used, free:   46G   99G
+patch wall median 138.0 [135.8-140.4] s; user median 285.1 [282.0-286.9] s; peak memory median 1449.0 [1351.0-1455.0] MiB; 4 runs
+base wall median 137.8 [136.2-140.2] s; user median 283.4 [282.0-283.8] s; peak memory median 1381.0 [1374.0-1426.0] MiB; 4 runs
+
+## Size
+base: database 2643039923 B, route tables 139526144 B, 5492 routes, 162369 members
+patch: database 2642982579 B, route tables 139542528 B, 5492 routes, 162369 members
+
+## Tables
+22 of 31 tables identical, 6 more with the rings in another order: osm_buildings, osm_landcovers, osm_places, osm_power_generators, osm_waterareas, osm_waterareas_gen1; 7925784 rows in all tables upstream
+5889 relations with a single mapped route value, 0 with a list
+osm_landcovers_gen0: 20999 -> 20999 rows, total area +0.00008%
+osm_landcovers_gen1: 75796 -> 75796 rows, total area -0.00001%
+osm_waterareas_gen0: 259 -> 259 rows, total area +0.00150%
+5492 route rows checked against the tags, 0 wrong
+397 relations not imported (0 with a list), 0 of them with all their ways in the extract
+osm_route_members: 0 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+osm_route_members_gen1: 0 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+osm_route_members_gen0: 0 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+
+## Queries on the route tables, alternating (two databases, the planner's own choices)
+control z9 marking, 35 -> 35 rows          upstream    35.25 ms [34.88-35.68]  patch    35.15 ms [34.90-35.47]    -0.3%
+control z10 marking, 108 -> 108 rows       upstream    43.48 ms [43.23-43.79]  patch    43.52 ms [43.12-43.86]    +0.1%
+control z11 marking, 811 -> 811 rows       upstream    69.29 ms [69.11-69.43]  patch    69.51 ms [69.25-69.72]    +0.3%
+control z12 marking, 797 -> 797 rows       upstream    62.14 ms [61.90-62.31]  patch    62.39 ms [62.19-62.69]    +0.4%
+control z12 roads, 32902 -> 32902 rows     upstream   104.09 ms [103.27-104.92]  patch   101.93 ms [101.23-102.81]    -2.1%
+control z13 marking, 438 -> 438 rows       upstream    35.45 ms [35.21-35.60]  patch    36.42 ms [36.29-36.60]    +2.7%
+control z14 labels, 745 -> 745 rows        upstream    56.99 ms [56.81-57.12]  patch    56.62 ms [56.41-56.78]    -0.7%
+control z14 marking, 191 -> 191 rows       upstream    19.61 ms [19.45-19.72]  patch    19.54 ms [19.42-19.69]    -0.4%
+control z14 roads, 3467 -> 3467 rows       upstream    46.01 ms [45.81-46.16]  patch    45.95 ms [45.78-46.07]    -0.1%
+control z15 labels, 149 -> 149 rows        upstream    17.28 ms [17.08-17.37]  patch    17.23 ms [17.09-17.36]    -0.3%
+control z15 marking, 69 -> 69 rows         upstream     9.14 ms [9.04-9.23]  patch     9.10 ms [9.01-9.18]    -0.4%
+control z15 roads, 384 -> 384 rows         upstream     3.26 ms [3.20-3.31]  patch     3.23 ms [3.18-3.28]    -0.7%
+control z16 labels, 140 -> 140 rows        upstream    10.43 ms [10.33-10.57]  patch    10.46 ms [10.35-10.60]    +0.3%
+control z16 marking, 11 -> 11 rows         upstream     1.95 ms [1.91-2.01]  patch     2.70 ms [2.66-2.74]   +38.0%
+control z16 roads, 477 -> 477 rows         upstream     3.50 ms [3.44-3.56]  patch     3.47 ms [3.42-3.50]    -0.9%
+
+## Whole tiles over HTTP, alternating (two databases, the planner's own choices)
+control z9 280/177                         upstream    97.29 ms [95.12-100.41]  patch    96.93 ms [94.32-100.03]    -0.4%
+control z10 560/355                        upstream    68.28 ms [64.28-73.86]  patch    68.08 ms [65.63-72.68]    -0.3%
+control z11 1121/710                       upstream   101.84 ms [99.08-106.55]  patch   102.30 ms [99.79-106.95]    +0.5%
+control z12 2242/1421                      upstream   440.62 ms [433.67-446.72]  patch   436.58 ms [431.06-441.40]    -0.9%
+control z13 4485/2842                      upstream   299.34 ms [295.09-301.63]  patch   296.97 ms [294.12-300.01]    -0.8%
+control z14 8970/5685                      upstream  1357.99 ms [1343.84-1378.67]  patch  1359.52 ms [1348.43-1375.21]    +0.1%
+control z15 18026/11268                    upstream    89.05 ms [87.36-90.63]  patch    90.09 ms [88.39-91.86]    +1.2%
+control z16 35871/22736                    upstream    84.86 ms [83.13-86.26]  patch    85.00 ms [82.29-86.57]    +0.2%
+
+## Pictures
+control: 49.1530, 20.0800, z13
+
+## Upstream against patch: every member outside relations with lists, and tiles away from them
+z9 marking     6958 members, identical
+z10 marking    25475 members, identical
+z11 marking    80770 members, identical
+z12+ marking   100228 members, identical
+z14+ labels    100228 members, identical
+legend labels  100228 members, identical
+routes only z9: 35 of 35 tiles identical
+routes only z10: 50 of 50 tiles identical
+routes only z11: 50 of 50 tiles identical
+routes only z12: 50 of 50 tiles identical
+routes only z13: 50 of 50 tiles identical
+routes only z14: 50 of 50 tiles identical
+routes only z15: 50 of 50 tiles identical
+routes only z16: 50 of 50 tiles identical
+whole map   z9: 35 of 35 tiles identical
+whole map   z10: 50 of 50 tiles identical
+whole map   z11: 50 of 50 tiles identical
+whole map   z12: 50 of 50 tiles identical
+whole map   z13: 50 of 50 tiles identical
+whole map   z14: 50 of 50 tiles identical
+whole map   z15: 50 of 50 tiles identical
+whole map   z16: 50 of 50 tiles identical
+0 tiles differ (without a relation with lists nearby), 0 of them unexpectedly
+0 tiles differ (with a relation with lists nearby), 0 of them unexpectedly

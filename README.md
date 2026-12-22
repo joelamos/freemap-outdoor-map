@@ -71,7 +71,15 @@ A change file without a state resets `last.state.txt`, and replication would the
 
 ### Cost
 
-COST
+Each pair ran on one GitHub runner (4 Arm cores, 16 GB), alternating between the two mappings. Medians, upstream → patch:
+
+COSTTABLE
+
+Every tile was timed with PostgreSQL's own choice of plan, in two separate databases. "With such a trail" is the busiest tile near a relation with lists, "without" the busiest tile away from them.
+
+A tile with such a trail has more to draw. Against *separate relations* for the same trail, it takes as long: SEPARATE. That comparison uses the controlled ordering above.
+
+PLANS
 
 ### Pictures
 
