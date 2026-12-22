@@ -2,11 +2,11 @@
 rustc 1.100.1 (20ddd0171 2026-11-25)
 fmt: clean
 warning: `freemap-outdoor-map` (bin "freemap-outdoor-map" test) generated 16 warnings (12 duplicates) (run `cargo clippy --fix --bin "freemap-outdoor-map" -p freemap-outdoor-map --tests -- ` to apply 3 suggestions)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 03s
-test result: ok. 103 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.60s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 09s
+test result: ok. 103 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.58s
 == PATCH 0c6bcbf24d0c391cb97fe506e1d41f37453b8db4
 rustc 1.100.1 (20ddd0171 2026-11-25)
 fmt: clean
 warning: `freemap-outdoor-map` (bin "freemap-outdoor-map" test) generated 16 warnings (12 duplicates) (run `cargo clippy --fix --bin "freemap-outdoor-map" -p freemap-outdoor-map --tests -- ` to apply 3 suggestions)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
-test result: ok. 103 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.62s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+test result: ok. 103 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.70s

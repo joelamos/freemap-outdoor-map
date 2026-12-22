@@ -45,7 +45,9 @@ The renderer's own tests, `clippy` and `fmt` give the same results on both commi
 
 ### Repeated values
 
-The importer keeps a repeated value, so `route=foot;bicycle;foot` gives two identical `foot` rows in `osm_routes`. No relation has one today. With *every* row of `osm_routes` doubled, there was no difference in any member, tile or map export with a legend. The queries remove duplicates with `uniq`, `GROUP BY`, `DISTINCT ON` or `LIMIT 1`.
+The importer keeps a repeated value, so `route=foot;bicycle;foot` gives two identical `foot` rows in `osm_routes`. No relation has one today. As a test, *every* row of `osm_routes` was doubled. All members kept their colours, offsets and labels, and all sampled tiles and map exports with a legend stayed the same. The queries remove duplicates with `uniq`, `GROUP BY`, `DISTINCT ON` or `LIMIT 1`.
+
+In Germany, TWICE members got another *geometry*, which has nothing to do with the doubling. The queries group by `member`, which holds node and way ids, and use the first geometry in each group. 19 ids there are both a node and a way in some route, so the row order decides. Storing the same rows in reverse order, without doubling them, changes REVERSED members in the same way.
 
 ### Diff updates
 
@@ -75,11 +77,15 @@ Each pair ran on one GitHub runner (4 Arm cores, 16 GB), alternating between the
 
 COSTTABLE
 
-Every tile was timed with PostgreSQL's own choice of plan, in two separate databases. "With such a trail" is the busiest tile near a relation with lists, "without" the busiest tile away from them.
+For tiles, one database holds both sets of route tables, and PostgreSQL chooses its own plans. "With such a trail" is the tile with the most members of relations with lists, "without" the busiest tile away from them. Tiles were also timed from the two complete databases, where a plan for another table can differ by chance as well.
 
-A tile with such a trail has more to draw. Against *separate relations* for the same trail, it takes as long: SEPARATE. That comparison uses the controlled ordering above.
+A tile with such a trail has more to draw. Against *separate relations* for the same trail, SEPARATE.
 
-**Query plans.** Each query is saved with its plan on both sides, such as [Denmark's](results/denmark/denmark-plans.txt). `osm_routes` is small, so PostgreSQL either looks routes up by index or reads the whole table. `ANALYZE` takes a random sample, so that choice can change without any change in the data. PLANNOISE When the two databases happen to differ there, the query shows a difference that has nothing to do with the mapping.
+**Query plans.** Route members and roads are found through the same indexes on both sides. What varies is how PostgreSQL reads the small `osm_routes` table (by an index, or whole) and how it groups rows. That depends on estimates from a random sample, so each query was planned after 20 runs of `ANALYZE` on each side (results/\*/\*-shapes.txt):
+
+PLANNOISE
+
+**Swapping.** None of the runs swapped.
 
 ### Pictures
 
