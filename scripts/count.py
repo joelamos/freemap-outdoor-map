@@ -59,7 +59,8 @@ while page is None or len(values) < page["total"]:
     page = fetch("https://taginfo.openstreetmap.org/api/4/key/values?" + urllib.parse.urlencode(
         {"key": "network", "filter": "relations", "query": ";", "sortname": "count", "sortorder": "desc", "rp": 999, "page": len(values) // 999 + 1}))
     values += page["data"]
-print(f"\nAll {len(values)} lists in `network` on relations of any kind, Taginfo {page['data_until'][:10]}:")
+assert len({v["value"] for v in values}) == page["total"], "a value was missed or repeated between pages"
+print(f"\nAll {len(values)} different lists in `network` on relations of any kind, Taginfo {page['data_until'][:10]}:")
 for kind, letter in (("walking", "w"), ("cycling", "c"), ("riding", "h")):
     several = {v["value"]: v["count"] for v in values if len({t for t in tokens(v["value"]) if re.fullmatch(f"[inrl]{letter}n", t)}) > 1}
     print(f"{sum(several.values())} relations with several {kind} networks", *(f"{v} ({n})" for v, n in several.items()))

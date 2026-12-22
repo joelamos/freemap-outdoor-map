@@ -200,20 +200,31 @@ def members(db, port, a, b, which):
         assert n == 1, inner
         of = {s: "SELECT member," + re.sub(r"\bosm_route(s|_members(_gen[01])?)\b", rf"{s}.\g<0>", inner) for s in (a, b)}
         # `member` holds node and way ids. Where a node and a way with the same id are both route
-        # members, the query puts them in one group and takes the geometry that comes first.
+        # members, the query puts them in one group and takes the geometry that comes first. Only
+        # that is let through: both sides must have the same geometries to choose from.
         table = re.search(r"osm_route_members(_gen[01])?", inner)[0]
-        rows = query(db, f"""WITH skip AS MATERIALIZED ({skip}), a AS MATERIALIZED ({of[a]}), b AS MATERIALIZED ({of[b]})
-            SELECT (SELECT count(*) FROM a), (SELECT count(*) FROM b), d.* FROM (VALUES (1)) AS one LEFT JOIN (
+        rest = {s: re.search(r"FROM\s+\w+[.]osm_route_members.*(?=GROUP BY)", of[s], re.S)[0] for s in (a, b)}
+        choices = {s: f"""SELECT member, array_agg(DISTINCT {table}.type::text || ':' || encode(ST_AsEWKB(geometry), 'hex')) AS c
+            {rest[s]} AND member IN (SELECT member FROM d) GROUP BY member""" for s in (a, b)}
+        rows = query(db, f"""WITH skip AS MATERIALIZED ({skip}), a AS MATERIALIZED ({of[a]}), b AS MATERIALIZED ({of[b]}),
+            d AS MATERIALIZED (
                 SELECT coalesce(a.member, b.member) AS member, coalesce(to_jsonb(a) - 'geometry' = to_jsonb(b) - 'geometry', false) AS same,
-                       (SELECT count(DISTINCT type) FROM {a}.{table} AS m WHERE m.member = a.member) AS types
-                FROM a FULL JOIN b ON a.member = b.member WHERE a IS DISTINCT FROM b) AS d ON true""")
+                       encode(ST_AsEWKB(a.geometry), 'hex') AS ga, encode(ST_AsEWKB(b.geometry), 'hex') AS gb
+                FROM a FULL JOIN b ON a.member = b.member WHERE a IS DISTINCT FROM b),
+            ca AS ({choices[a]}), cb AS ({choices[b]})
+            SELECT (SELECT count(*) FROM a), (SELECT count(*) FROM b), d.*, ca.c, cb.c
+            FROM (VALUES (1)) AS one LEFT JOIN d ON true LEFT JOIN ca ON ca.member = d.member LEFT JOIN cb ON cb.member = d.member""")
         na, nb = rows[0][:2]
         differ = [r[2:] for r in rows if r[2] is not None]
-        clash = [m for m, same, types in differ if same and types > 1]
+        clash = []
+        for member, same, ga, gb, ca, cb in differ:
+            kinds = dict(reversed(c.split(":")) for c in ca or [])  # geometry -> type of member
+            if same and ca == cb and set(kinds.values()) == {"0", "1"} and ga in kinds and gb in kinds:
+                clash.append(member)
         failed += len(differ) - len(clash)
         print(f"{name:<14} {na} members, " + "; ".join(filter(None, [
             "" if differ or na != nb else "identical",
-            f"{len(clash)} with the same routes and labels, but the other geometry of a node and a way that share an id ({' '.join(map(str, clash[:5]))})" if clash else "",
+            f"{len(clash)} with the same routes and labels, but the other of the two geometries of a node and a way that share an id ({' '.join(map(str, clash[:5]))})" if clash else "",
             f"DIFFERENT: {len(differ) - len(clash)}, such as {[m for m, *_ in differ if m not in clash][:5]}; {nb} members in the other" if len(differ) > len(clash) else ""])), flush=True)
     sys.exit(failed > 0)
 

@@ -23,7 +23,7 @@ Each relation with lists was replaced by the equivalent separate relations, one 
 A list differs from separate relations in two ways:
 
 - **At z12, the base map draws a road once for each route relation it belongs to.** That happens today with separate relations. A relation with lists is one relation, so its roads are drawn once.
-- **`route=hiking` with `network=rwn;lwn` gives one line, as for `rwn` alone.** `lwn` is a kind of line of its own, so separate relations give a solid line and a dashed one next to it. No relation in OpenStreetMap has several walking or riding networks, and 13 have two cycling networks, which look the same either way ([counts](results/counts.txt)).
+- **`route=hiking` with `network=rwn;lwn` gives one line, as for `rwn` alone.** `lwn` is a kind of line of its own, so separate relations give a solid line and a dashed one next to it. On 22 December 2026, none of the 1,257 different lists in `network` on relations had several walking or riding networks. 13 relations had two cycling networks, which look the same either way ([counts](results/counts.txt)).
 
 ### Everything else
 
@@ -45,13 +45,13 @@ The renderer's own tests, `clippy` and `fmt` give the same results on both commi
 
 ### Repeated values
 
-The importer keeps a repeated value, so `route=foot;bicycle;foot` gives two identical `foot` rows in `osm_routes`. No relation has one today. As a test, *every* row of `osm_routes` was doubled. All members kept their colours, offsets and labels, and all sampled tiles and map exports with a legend stayed the same. The queries remove duplicates with `uniq`, `GROUP BY`, `DISTINCT ON` or `LIMIT 1`.
+The importer keeps a repeated value, so `route=foot;bicycle;foot` gives two identical `foot` rows in `osm_routes`. The planet had none on 22 December 2026 ([counts](results/counts.txt)). As a test, *every* row of `osm_routes` was doubled. All members kept their colours, offsets and labels, and all sampled tiles and map exports with a legend stayed the same. The queries remove duplicates with `uniq`, `GROUP BY`, `DISTINCT ON` or `LIMIT 1`.
 
-In Germany, TWICE members got another *geometry*, which has nothing to do with the doubling. The queries group by `member`, which holds node and way ids, and use the first geometry in each group. 19 ids there are both a node and a way in some route, so the row order decides. Storing the same rows in reverse order, without doubling them, changes REVERSED members in the same way.
+In Germany, doubling the rows changed which *geometry* PostgreSQL selected for TWICE member ids. Each of them is both a node and a way in some route. The queries group by the bare id and take the first geometry in the group, so the result depends on the row order. Storing the original rows in reverse order, without duplicates, changes that choice for REVERSED ids too. The comparison only lets such a difference through if both sides have the same geometries to choose from ([render.py](scripts/render.py), `members`).
 
 ### Diff updates
 
-On the made-up relations, a diff that adds, edits and removes lists gives the same tables as a new import of the edited data, and so does a second diff that touches every relation.
+On the made-up relations, a diff that adds, edits and removes lists gives the same tables as a new import of the edited data, and so does a second diff that touches every relation. Coordinates are compared to 10 cm there, because the importer's cache rounds them by about 1 mm and a diff doesn't.
 
 `route_members` is matched by `type`, because a match for each route in the list makes the importer simplify a relation's members once per match. After one diff, a member then had 4 rows in `osm_route_members`, 16 in `_gen1` and 64 in `_gen0`. With the patch it has one in each.
 
@@ -59,7 +59,7 @@ On the made-up relations, a diff that adds, edits and removes lists gives the sa
 
 New and edited relations with lists appear as soon as `imposm run` uses the new mapping. A re-import adds the existing ones.
 
-As an experiment, one change file with only those relations also gave the same tables as a new import, in 0.3 s for Durham and 1.5 s for Denmark. It was tested on a database made from the same extract, not on one that `imposm run` had kept up to date:
+As an experiment, one change file with only those relations also gave the same tables as a new import (to 10 cm), in OLDDUR s for Durham and OLDDEN s for Denmark. It was only tested with the same extract that the database was made from, not on a database that `imposm run` had kept up to date:
 
 ```sh
 osmium tags-filter -R extract.osm.pbf r/type=route -o routes.osm.pbf
@@ -69,7 +69,7 @@ imposm diff <the usual options> lists.osc.gz
 mv last.state.txt.saved last.state.txt
 ```
 
-A change file without a state resets `last.state.txt`, and replication would then lose its place. The extract must not be older than the database, or it would bring back old versions of these relations.
+A change file without a state resets `last.state.txt`, and replication would then lose its place.
 
 ### Cost
 
@@ -77,11 +77,11 @@ Each pair ran on one GitHub runner (4 Arm cores, 16 GB), alternating between the
 
 COSTTABLE
 
-For tiles, one database holds both sets of route tables, and PostgreSQL chooses its own plans. "With such a trail" is the tile with the most members of relations with lists, "without" the busiest tile away from them. Tiles were also timed from the two complete databases, where a plan for another table can differ by chance as well.
+For tiles, one database holds both sets of route tables, and PostgreSQL chooses its own plans. "With such a trail" is the tile with the most vertices of relations with lists, "without" the tile where the most route members start, away from those relations. Tiles were also timed from the two complete databases, where a plan for another table can differ by chance as well.
 
-A tile with such a trail has more to draw. Against *separate relations* for the same trail, SEPARATE.
+A tile with such a trail has more to draw. Against *separate relations* for the same trail, SEPARATE. That comparison uses the controlled ordering described above, with its restrictions on plans.
 
-**Query plans.** Route members and roads are found through the same indexes on both sides. What varies is how PostgreSQL reads the small `osm_routes` table (by an index, or whole) and how it groups rows. That depends on estimates from a random sample, so each query was planned after 20 runs of `ANALYZE` on each side (results/\*/\*-shapes.txt):
+**Query plans.** PLANINDEXES The plans aren't always the same: PostgreSQL may read the small `osm_routes` table whole or by another index, scan an index directly or through a bitmap, or group rows another way. It decides from estimates, which change with the number of routes and with the random sample that `ANALYZE` takes. Each query was therefore planned after 20 runs of `ANALYZE` on each side:
 
 PLANNOISE
 
@@ -112,7 +112,7 @@ From unmodified extracts. Upstream is on the left, the patch on the right.
 
 ## Reproduce
 
-You need Docker, Python 3 with `psycopg2` and `pillow`, and `curl`. Durham takes about 1 GB of disk. Germany takes nearly 100 GB and several hours.
+You need Linux with Docker, `sudo` rights (each import starts with empty file caches), Python 3.12 with `psycopg2` and `pillow`, and `curl`. Durham takes about 1 GB of disk. Germany takes nearly 100 GB and several hours.
 
 ```sh
 source versions.sh
