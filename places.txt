@@ -1,0 +1,5 @@
+derwent durham 54.8900 -1.7300 14 3 2
+trimdon durham 54.7280 -1.4850 14 3 2
+kystsporet denmark 57.2300 9.5300 11 3 2
+kystsporet denmark 57.2300 9.5300 14 3 2
+maratonringen denmark 55.6617 12.2618 15 3 2

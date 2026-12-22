@@ -1,0 +1,19 @@
+# The renderer (build context: a checkout of freemap-outdoor-map).
+FROM rust:1-slim-trixie AS toolchain
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends pkg-config g++ make cmake \
+  libclang1-19 libclang-common-19-dev libgdal-dev libproj-dev libcairo2-dev libpango1.0-dev \
+  libgdk-pixbuf-2.0-dev libxml2-dev libfontconfig-dev libwebp-dev >/dev/null && rm -rf /var/lib/apt/lists/*
+RUN rustup component add clippy rustfmt
+# .cargo/config.toml targets the maintainer's machine; the environment overrides it.
+ENV RUSTFLAGS="-C target-cpu=generic" CARGO_INCREMENTAL=0
+
+FROM toolchain AS build
+WORKDIR /src
+COPY . .
+RUN cargo build --release --locked && rustc --version > /rustc-version
+
+FROM debian:trixie-slim
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgdal36 libproj25 libcairo2 libpango-1.0-0 \
+  libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 libxml2 libfontconfig1 libwebp7 >/dev/null && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/target/release/freemap-outdoor-map /rustc-version /usr/local/bin/
+RUN ! ldd /usr/local/bin/freemap-outdoor-map | grep "not found"

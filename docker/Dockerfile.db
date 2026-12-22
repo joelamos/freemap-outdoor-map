@@ -1,0 +1,15 @@
+# PostGIS with Freemap's imposm3 fork (build context: a checkout of that fork).
+FROM golang:1.26-trixie AS build
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgeos-dev libleveldb-dev >/dev/null
+WORKDIR /src
+COPY . .
+RUN go build -mod=vendor -o /out/imposm ./cmd/imposm
+
+FROM debian:trixie-slim
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgeos-c1t64 libleveldb1d osmium-tool time \
+  ca-certificates postgresql-17-postgis-3 postgresql-17-postgis-3-scripts >/dev/null && rm -rf /var/lib/apt/lists/*
+COPY --from=build /out/imposm /usr/local/bin/imposm
+RUN mkdir -p /work && chown postgres /work
+USER postgres
+ENV PATH=/usr/lib/postgresql/17/bin:/usr/local/bin:/usr/bin:/bin PGDATA=/var/lib/postgresql/data PGUSER=postgres
+RUN initdb -U postgres --auth=trust -E UTF8 --locale=C.UTF-8 >/dev/null && echo "host all all all trust" >> $PGDATA/pg_hba.conf

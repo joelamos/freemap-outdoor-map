@@ -1,0 +1,121 @@
+# Runs the parts named in jobs.txt. Each prints its results and uploads them.
+name: evidence
+on:
+  push:
+    branches: [multi-value-routes-evidence]
+permissions: {}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      jobs: ${{ steps.read.outputs.jobs }}
+      images: ${{ steps.read.outputs.images }}
+    steps:
+      - run: git clone -q --depth 1 -b "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - id: read
+        run: |
+          echo "jobs=$(tr '\n' ' ' < jobs.txt)" >> "$GITHUB_OUTPUT"
+          echo "images=images-$(cat versions.sh docker/* | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v6
+        with: { path: images.tar.zst, key: "${{ steps.read.outputs.images }}" }
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          source versions.sh
+          git clone -q "$IMPOSM" imposm && git -C imposm checkout -q "$IMPOSM_COMMIT"
+          git clone -q "$FORK" repo && git -C repo checkout -q "$PATCH"
+          docker build -q -t freemap-db -f docker/Dockerfile.db imposm
+          docker build -q -t freemap-renderer -f docker/Dockerfile.renderer repo
+          docker run --rm freemap-renderer cat /usr/local/bin/rustc-version
+          docker save freemap-db freemap-renderer | zstd -T0 -5 > images.tar.zst; ls -la images.tar.zst
+
+  rust:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'rust')
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - run: git clone -q --depth 1 -b "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - run: |
+          source versions.sh; git clone -q "$FORK" repo; mkdir -p out
+          docker build -q -t toolchain --target toolchain -f docker/Dockerfile.renderer repo
+          for side in BASE PATCH; do
+            git -C repo checkout -q "${!side}"
+            docker run --rm -v "$PWD/repo:/repo" -v target:/target -v registry:/usr/local/cargo/registry -e CARGO_TARGET_DIR=/target -w /repo toolchain bash -c "
+              echo '== $side ${!side}'; rustc --version
+              cargo fmt --check >/dev/null && echo 'fmt: clean' || echo 'fmt: differences'
+              cargo clippy --locked --all-targets 2>&1 | tail -2
+              cargo test --locked 2>&1 | grep -E '^test result|FAILED|panicked|error'" | tee -a out/rust.txt
+          done
+      - uses: actions/upload-artifact@v7
+        with: { name: rust, path: out, retention-days: 7 }
+
+  fixture:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'fixture')
+    runs-on: ubuntu-24.04-arm
+    steps: &steps
+      - run: git clone -q --depth 1 -b "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - uses: actions/cache/restore@v6
+        with: { path: images.tar.zst, key: "${{ needs.plan.outputs.images }}", fail-on-cache-miss: true }
+      - if: matrix.dataset
+        uses: actions/cache@v6
+        with: { path: data, key: "data-${{ matrix.dataset }}-261221" }
+      - if: matrix.dataset
+        run: |
+          mkdir -p data; cd data; f=${{ matrix.dataset }}.osm.pbf; url=https://download.geofabrik.de/${{ matrix.path }}-261221.osm.pbf
+          [ -f $f ] || curl -sfL --retry 3 -o $f $url
+          [ -f $f.md5 ] || curl -sfL --retry 3 $url.md5 | cut -d' ' -f1 > $f.md5
+          echo "$(cat $f.md5)  $f" | md5sum -c; ls -la
+      - run: |
+          zstd -dc images.tar.zst | docker load; rm images.tar.zst
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q psycopg2-binary pillow
+          echo /tmp/venv/bin >> "$GITHUB_PATH"
+          nproc; free -h | head -2; df -h / | tail -1; lscpu | grep 'Model name'
+          scripts/up.sh
+      - run: |
+          set -o pipefail
+          if [ -n "${{ matrix.dataset }}" ]; then
+            scripts/dataset.sh ${{ matrix.dataset }} ${{ matrix.args }} 2>&1 | tee "out/${{ matrix.dataset }}.txt"
+          else
+            scripts/fixture.sh 2>&1 | tee out/fixture.txt
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.dataset || 'fixture' }}${{ matrix.suffix }}", path: out, retention-days: 14 }
+
+  small:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'durham')
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dataset: durham, path: europe/united-kingdom/england/durham, args: "5 base 60 30 split old" }
+    steps: *steps
+
+  countries:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'countries')
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dataset: denmark, path: europe/denmark, args: "2 base 150 40 split old" }
+          - { dataset: slovakia, path: europe/slovakia, args: "4 base 300 40", suffix: -1 }
+          - { dataset: slovakia, path: europe/slovakia, args: "4 patch 50 40", suffix: -2 }
+    steps: *steps
+
+  germany:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'germany')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dataset: germany, path: europe/germany, args: "1 base 200 40", suffix: -1 }
+          - { dataset: germany, path: europe/germany, args: "1 patch 100 40", suffix: -2 }
+    steps: *steps
