@@ -14,8 +14,8 @@ Each relation with lists was replaced by the equivalent separate relations, one 
 
 | Extract | Relations with lists | Members compared | Different | Tile pairs | Different |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Durham | 17 | DUR_M | 0 | DUR_T | z12 base map only |
-| Denmark | 4 | DEN_M | 0 | DEN_T | z12 base map only |
+| Durham | 17 | 4,331 | 0 | 548 | z12 base map only |
+| Denmark | 4 | 80,841 | 0 | 1,024 | z12 base map only |
 | Germany | GER_L | GER_M | GER | GER_T | GER |
 
 [Made-up relations](results/fixture.txt) cover 26 kinds of list, such as spaces, empty, repeated and unknown values in any order, and 45 single values, some with stray spaces. All 71 pass with the patch. With the upstream mapping, 24 of them fail.
@@ -30,8 +30,8 @@ A list differs from separate relations in two ways:
 | Extract | Members outside those relations | Different | Tile pairs away from them | Different |
 | --- | ---: | ---: | ---: | ---: |
 | Slovakia (no relations with lists) | SLO_M | 0 | SLO_T | 0 |
-| Durham | DUR_O | 0 | DUR_C | 0 |
-| Denmark | DEN_O | 0 | DEN_C | 0 |
+| Durham | 3,994 | 0 | 304 | 0 |
+| Denmark | 80,429 | 0 | 1,666 | 0 |
 | Germany | GER_O | GER | GER_C | GER |
 
 All other tables have the same rows, apart from differences that two imports with the *same* mapping have too:
@@ -57,7 +57,7 @@ On the made-up relations, a diff that adds, edits and removes lists gives the sa
 
 New and edited relations with lists appear as soon as `imposm run` uses the new mapping. A re-import adds the existing ones.
 
-As an experiment, one change file with only those relations also gave the same tables as a new import, in 0.5 s for Durham and 1.4 s for Denmark. It was tested on a database made from the same extract, not on one that `imposm run` had kept up to date:
+As an experiment, one change file with only those relations also gave the same tables as a new import, in 0.3 s for Durham and 1.5 s for Denmark. It was tested on a database made from the same extract, not on one that `imposm run` had kept up to date:
 
 ```sh
 osmium tags-filter -R extract.osm.pbf r/type=route -o routes.osm.pbf
