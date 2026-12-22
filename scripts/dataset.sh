@@ -52,6 +52,9 @@ check python3 scripts/render.py sql "$base" 4001 "$patch" 4002 "$repeats" "out/$
 section "Whole tiles over HTTP, alternating (two databases, the planner's own choices)"
 check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name"
 
+section "How the planner reads the route tables, after ANALYZE 20 times on each side"
+check python3 scripts/render.py plans "$base" "$patch"
+
 section "Pictures"
 while read -r place dataset target zoom cols rows; do
   if [ "$dataset" = "$name" ]; then check python3 scripts/render.py picture 4001 4002 "$patch" "$place" "$target" "$zoom" "$cols" "$rows" </dev/null; fi

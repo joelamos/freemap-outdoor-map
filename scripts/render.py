@@ -14,6 +14,10 @@ render.py export <port a> <port b> <db> <relation or lat,lon> <zoom>
 render.py sql <db a> <port a> <db b> <port b> <repeats> <out>
     Captures the queries on the route tables as the renderer sends them, saves their
     plans and times them alternately.
+render.py plans <db a> <db b>
+    Runs ANALYZE 20 times on each side and counts how often the planner reads a route table
+    whole for each query that `sql` captured. ANALYZE takes a random sample, so with the same
+    rows the choice can still change.
 render.py bench <db a> <port a> <db b> <port b> <repeats> <out> [name of a]
     Times whole tiles over HTTP alternately.
 render.py picture <port a> <port b> <db> <name> <relation or lat,lon> <zoom> <columns> <rows>
@@ -230,6 +234,31 @@ def sql(db_a, port_a, db_b, port_b, repeats, out):
                 report(f"{name}, {rows[0]} -> {rows[1]} rows", *times)
                 raw[name] = {"rows": rows, "upstream": times[0], "patch": times[1]}
     json.dump(raw, open(f"{out}-sql.json", "w"))
+    json.dump([(f"{label} z{z} {kind}", s) for label, z, _, _, found in captured for kind, s in found], open("work/statements.json", "w"))
+
+
+def plans(db_a, db_b):
+    import psycopg2
+    statements, rounds = json.load(open("work/statements.json")), 20
+    whole = {}
+    for side, db in enumerate((db_a, db_b)):
+        conn = psycopg2.connect(host="127.0.0.1", user="postgres", dbname=db)
+        conn.autocommit = True
+        cur = conn.cursor()
+        for _ in range(rounds):
+            cur.execute("ANALYZE osm_routes, osm_route_members, osm_route_members_gen1, osm_route_members_gen0")
+            for name, statement in statements:
+                cur.execute("EXPLAIN " + statement)
+                plan = "\n".join(line for line, in cur.fetchall())
+                for table in ("osm_routes", "osm_route_members"):
+                    whole.setdefault((table, name), [0, 0])[side] += f"Seq Scan on {table}" in plan
+        conn.close()
+    for table in ("osm_routes", "osm_route_members"):
+        counts = {name: n for (t, name), n in whole.items() if t == table}
+        print(f"{table}: {sum(n == [0, 0] for n in counts.values())} queries never read it whole, {sum(n == [rounds, rounds] for n in counts.values())} always do")
+        for name, (a, b) in counts.items():
+            if [a, b] not in ([0, 0], [rounds, rounds]):
+                print(f"  {name}: whole after {a} of {rounds} ANALYZE runs upstream, {b} of {rounds} with the patch")
 
 
 def bench(db_a, port_a, db_b, port_b, repeats, out, of_a="upstream"):
@@ -266,4 +295,4 @@ def picture(port_a, port_b, db, name, target, z, cols, rows):
 
 
 if __name__ == "__main__":
-    {f.__name__: f for f in (members, tiles, export, sql, bench, picture)}[sys.argv[1]](*sys.argv[2:])
+    {f.__name__: f for f in (members, tiles, export, sql, plans, bench, picture)}[sys.argv[1]](*sys.argv[2:])
