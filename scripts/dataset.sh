@@ -87,6 +87,7 @@ if [[ $extras == *" split "* ]]; then
   check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name-separate" separate; swapped
 
   section "Every osm_routes row twice against once: every member, tiles and exports with a legend"
+  db psql -qd "$base" -c "SET client_min_messages = warning" -c "DROP SCHEMA r_split CASCADE"
   check scripts/share.sh "$patch" "$base" r_twice
   db psql -qd "$base" -c "ALTER TABLE r_twice.osm_routes DROP CONSTRAINT osm_routes_pkey" -c "INSERT INTO r_twice.osm_routes SELECT * FROM r_twice.osm_routes" -c "ANALYZE r_twice.osm_routes" -c "SELECT count(*) AS rows, count(DISTINCT (osm_id, type)) AS distinct_routes FROM r_twice.osm_routes"
   check scripts/serve.sh base patch "$base" 4001 r_twice
@@ -95,6 +96,14 @@ if [[ $extras == *" split "* ]]; then
   for target in $(awk -v n="$name" '$2 == n && !seen[$3]++ {print $3}' places.txt); do
     for z in 14 15; do check python3 scripts/render.py export 4001 4002 "$patch" "$target" $z; done
   done
+
+  section "Control: the same rows once, stored in reverse order"
+  echo "ids that are both a node and a way in a route: $(db psql -d "$base" -Atc "SELECT count(*) FROM (SELECT member FROM r_patch.osm_route_members GROUP BY member HAVING count(DISTINCT type) > 1) AS m")"
+  db psql -qd "$base" -c "SET client_min_messages = warning" -c "DROP SCHEMA r_twice CASCADE" -c "CREATE SCHEMA r_reversed"
+  for t in osm_routes osm_route_members osm_route_members_gen1 osm_route_members_gen0; do
+    db psql -qd "$base" -c "CREATE TABLE r_reversed.$t (LIKE r_patch.$t INCLUDING ALL)" -c "INSERT INTO r_reversed.$t SELECT * FROM r_patch.$t ORDER BY ctid DESC" -c "ANALYZE r_reversed.$t"
+  done
+  check python3 scripts/render.py members "$base" 4002 r_reversed r_patch all
 fi
 
 if [[ $extras == *" old "* ]]; then
