@@ -63,7 +63,7 @@ check scripts/share.sh "$base" "$base" r_base; check scripts/share.sh "$patch" "
 check scripts/serve.sh base base "$base" 4001 r_base; check scripts/serve.sh patch patch "$base" 4002 r_patch
 check python3 scripts/render.py ways "$base" 4002 r_base r_patch ordinary
 check python3 scripts/render.py tiles 4001 4002 "$patch" without "$tiles"
-python3 scripts/render.py tiles 4001 4002 "$patch" with "$tiles" any | tail -1
+python3 scripts/render.py tiles 4001 4002 "$patch" with "$tiles" any | tail -1 || failed=1
 
 if [[ $extras == *" split "* ]]; then
   section "Separate relations (upstream mapping) against lists (patch): every way, tiles and time"
