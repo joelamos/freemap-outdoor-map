@@ -10,45 +10,64 @@ The raw output of every run is in [results](results).
 
 ### Lists against separate relations
 
-Each relation with lists was replaced by the equivalent separate relations, one for each kind of route, and imported with the upstream mapping. The renderer's own marking, label and legend queries then ran over every way at once, and tiles were compared byte for byte.
+Each relation with lists was replaced by the equivalent separate relations, one for each kind of route, and imported with the upstream mapping. The renderer's own marking, label and legend queries then ran over every route member (way or node) at once, and sampled tiles were compared byte for byte.
 
-| Extract | Relations with lists | Ways compared | Different | Tile pairs | Different |
+| Extract | Relations with lists | Members compared | Different | Tile pairs | Different |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Durham | 17 | 4,331 | 0 | 548 | z12 base map only |
-| Denmark | 4 | 80,841 | 0 | 1,024 | z12 base map only |
-| Germany | GER | GER | GER | GER | GER |
+| Durham | 17 | DUR_M | 0 | DUR_T | z12 base map only |
+| Denmark | 4 | DEN_M | 0 | DEN_T | z12 base map only |
+| Germany | GER_L | GER_M | GER | GER_T | GER |
 
-At z12 the base map draws a road once for each route relation it belongs to. That happens today with separate relations. A relation with lists is one relation, so its roads are drawn once.
+[Made-up relations](results/fixture.txt) cover 26 kinds of list, such as spaces, empty, repeated and unknown values in any order, and 45 single values, some with stray spaces. All 71 pass with the patch. With the upstream mapping, 24 of them fail.
 
-Single-value relations and 23 kinds of list, such as spaces, empty and unknown values, and any order, are checked on [made-up relations](results/fixture.txt). With the upstream mapping, 21 of those 63 cases fail.
+A list differs from separate relations in two ways:
+
+- **At z12, the base map draws a road once for each route relation it belongs to.** That happens today with separate relations. A relation with lists is one relation, so its roads are drawn once.
+- **`route=hiking` with `network=rwn;lwn` gives one line, as for `rwn` alone.** `lwn` is a kind of line of its own, so separate relations give a solid line and a dashed one next to it. No relation in OpenStreetMap has several walking or riding networks, and 13 have two cycling networks, which look the same either way ([counts](results/counts.txt)).
 
 ### Everything else
 
-| Extract | Ways outside those relations | Different | Tile pairs away from them | Different |
+| Extract | Members outside those relations | Different | Tile pairs away from them | Different |
 | --- | ---: | ---: | ---: | ---: |
-| Slovakia (no relations with lists) | 100,228 | 0 | SLO | SLO |
-| Durham | 3,994 | 0 | 304 | 0 |
-| Denmark | 80,429 | 0 | 1,666 | 0 |
-| Germany | GER | GER | GER | GER |
+| Slovakia (no relations with lists) | SLO_M | 0 | SLO_T | 0 |
+| Durham | DUR_O | 0 | DUR_C | 0 |
+| Denmark | DEN_O | 0 | DEN_C | 0 |
+| Germany | GER_O | GER | GER_C | GER |
 
-All other tables have the same rows. The importer doesn't always write the rings of a multipolygon in the same order, so two imports with the *same* mapping differ in that too, and in how simplified polygons come out. Those tables are compared with normalized geometries.
+All other tables have the same rows, apart from differences that two imports with the *same* mapping have too:
 
-Because the row order also varies between imports, and overlapping features draw in row order, tiles are compared with only the route tables swapped.
+- The importer doesn't always write the rings of a multipolygon in the same order. Tables that differ are compared again with normalized geometries.
+- Simplifying keeps the first point of a ring, so four tables of simplified land cover and water (`osm_landcovers_gen*`, `osm_waterareas_gen*`) can't be compared like that. They pass if they have the same number of rows and the same total area within 0.01%.
+
+Row order also varies between imports, overlapping features draw in row order, and PostgreSQL returns groups in another order when it picks another plan. Tiles are therefore compared under controlled ordering: both renderers read one database, with only the route tables swapped and copied in a fixed order, and with hash aggregation, parallel workers and synchronized scans turned off ([share.sh](scripts/share.sh), [serve.sh](scripts/serve.sh)).
+
+The renderer's own tests, `clippy` and `fmt` give the same results on both commits ([output](results/rust.txt)).
 
 ### Repeated values
 
-The importer keeps a repeated value, so `route=foot;bicycle;foot` gives two identical `foot` rows in `osm_routes`. No relation in the planet has one ([counts](results/counts.txt)), and nothing that reads the table can tell: with *every* row of `osm_routes` doubled, all ways, tiles and map exports with a legend stay the same. Each query removes duplicates with `uniq`, `GROUP BY`, `DISTINCT ON` or `LIMIT 1`.
+The importer keeps a repeated value, so `route=foot;bicycle;foot` gives two identical `foot` rows in `osm_routes`. No relation has one today. With *every* row of `osm_routes` doubled, there was no difference in any member, tile or map export with a legend. The queries remove duplicates with `uniq`, `GROUP BY`, `DISTINCT ON` or `LIMIT 1`.
+
+### Diff updates
+
+On the made-up relations, a diff that adds, edits and removes lists gives the same tables as a new import of the edited data, and so does a second diff that touches every relation.
+
+`route_members` is matched by `type`, because a match for each route in the list makes the importer simplify a relation's members once per match. After one diff, a member then had 4 rows in `osm_route_members`, 16 in `_gen1` and 64 in `_gen0`. With the patch it has one in each.
 
 ### Existing databases
 
-New and edited relations with lists work as soon as `imposm run` uses the new mapping. A re-import adds the existing ones. One change file does that too, which took 1.4 s for Denmark and gave the same tables as a new import:
+New and edited relations with lists appear as soon as `imposm run` uses the new mapping. A re-import adds the existing ones.
+
+As an experiment, one change file with only those relations also gave the same tables as a new import, in 0.5 s for Durham and 1.4 s for Denmark. It was tested on a database made from the same extract, not on one that `imposm run` had kept up to date:
 
 ```sh
-osmium tags-filter -R extract.osm.pbf 'r/route=*;*' 'r/network=*;*' -o lists.osc.gz
+osmium tags-filter -R extract.osm.pbf r/type=route -o routes.osm.pbf
+osmium tags-filter -R routes.osm.pbf 'r/route=*;*' 'r/network=*;*' -o lists.osc.gz
+cp last.state.txt last.state.txt.saved      # in the diff directory, with `imposm run` stopped
 imposm diff <the usual options> lists.osc.gz
+mv last.state.txt.saved last.state.txt
 ```
 
-Stop `imposm run` first and keep a copy of `last.state.txt`. A change file without a state resets it, and replication needs it back afterwards. The extract must not be older than the database, or it would bring back old versions of these relations.
+A change file without a state resets `last.state.txt`, and replication would then lose its place. The extract must not be older than the database, or it would bring back old versions of these relations.
 
 ### Cost
 
@@ -100,7 +119,8 @@ scripts/dataset.sh durham 5 base 60 30 split old
 | Script | What it does |
 | --- | --- |
 | [import.sh](scripts/import.sh) | "Importing OSM data" from the project's README, step by step |
-| [fixture.sh](scripts/fixture.sh) | Checks 23 kinds of list and 40 single-value combinations against separate relations, then diff updates and existing databases |
+| [fixture.sh](scripts/fixture.sh) | Checks 26 kinds of list and 45 single values against separate relations, then diff updates and existing databases |
+| [count.py](scripts/count.py) | Counts the relations with lists in OpenStreetMap |
 | [compare.py](scripts/compare.py) | Compares every table of two databases, and checks every route relation of an extract against its tags |
 | [dataset.sh](scripts/dataset.sh) | Runs everything for one extract |
 | [render.py](scripts/render.py) | Compares tiles and exports byte for byte, saves query plans, and takes the timings |

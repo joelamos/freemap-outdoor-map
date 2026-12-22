@@ -1,7 +1,7 @@
 ## Each relation with lists against the equivalent separate relations
 ### patch
 note route='foot;bicycle;foot': the repeated value has an identical second row in osm_routes
-63 of 63 cases pass (lists_patch against separate)
+71 of 71 cases pass (lists_patch against separate)
 ### upstream, which has to fail
 FAIL route='bicycle;foot' network='rcn;rwn': routes [], expected [('bicycle', 'rcn'), ('foot', 'rwn')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
 FAIL route='foot;bicycle' network='rcn;rwn': routes [], expected [('bicycle', 'rcn'), ('foot', 'rwn')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
@@ -15,6 +15,7 @@ FAIL route='bicycle' network='rcn;rwn': routes [('bicycle', 'rcn;rwn')], expecte
 FAIL route='hiking' network='lcn;iwn': routes [('hiking', 'lcn;iwn')], expected [('hiking', 'iwn')]
 FAIL route='bicycle;foot' network='rcn': routes [], expected [('bicycle', 'rcn'), ('foot', '')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
 FAIL route='bicycle;foot' network='rwn': routes [], expected [('bicycle', ''), ('foot', 'rwn')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
+FAIL route='bicycle;foot' network=' rwn ': routes [], expected [('bicycle', ''), ('foot', 'rwn')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
 FAIL route='bicycle;foot' network=None: routes [], expected [('bicycle', ''), ('foot', '')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
 FAIL route='bicycle;foot' network='PTTK': routes [], expected [('bicycle', ''), ('foot', '')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
 FAIL route='mtb;hiking;horse' network='lwn;lcn;lhn': routes [], expected [('hiking', 'lwn'), ('horse', 'lhn'), ('mtb', 'lcn')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
@@ -24,43 +25,45 @@ FAIL route='piste;running' network='nwn': routes [], expected [('piste', ''), ('
 FAIL route='hiking;ski' network='nwn': routes [], expected [('hiking', 'nwn'), ('ski', '')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
 FAIL route='bicycle' network='lcn;ncn': routes [('bicycle', 'lcn;ncn')], expected [('bicycle', 'ncn')]
 FAIL route='hiking' network='rwn;iwn': routes [('hiking', 'rwn;iwn')], expected [('hiking', 'iwn')]
-42 of 63 cases pass (lists_base against separate)
+FAIL route='hiking' network='rwn;lwn': routes [('hiking', 'rwn;lwn')], expected [('hiking', 'rwn')]
+FAIL route='foot;__any__' network='rwn': routes [], expected [('foot', 'rwn')]; osm_route_members has [] rows per member; osm_route_members_gen1 has [] rows per member; osm_route_members_gen0 has [] rows per member
+47 of 71 cases pass (lists_base against separate)
 
 ## Tiles: relations with lists (patch) against separate relations (upstream)
 routes only z9: 1 of 1 tiles identical
 routes only z10: 1 of 1 tiles identical
-routes only z11: 1 of 1 tiles identical
-routes only z12: 2 of 2 tiles identical
-routes only z13: 6 of 6 tiles identical
-routes only z14: 15 of 15 tiles identical
-routes only z15: 54 of 54 tiles identical
-routes only z16: 105 of 105 tiles identical
+routes only z11: 2 of 2 tiles identical
+routes only z12: 3 of 3 tiles identical
+routes only z13: 7 of 7 tiles identical
+routes only z14: 17 of 17 tiles identical
+routes only z15: 58 of 58 tiles identical
+routes only z16: 117 of 117 tiles identical
 whole map   z9: 1 of 1 tiles identical
 whole map   z10: 1 of 1 tiles identical
-whole map   z11: 1 of 1 tiles identical
-whole map   z12: 1 of 2 tiles identical, differing: 2265/1411; 3.27% of their pixels, median step 28 of 255, largest 74
-whole map   z13: 6 of 6 tiles identical
-whole map   z14: 15 of 15 tiles identical
-whole map   z15: 54 of 54 tiles identical
-whole map   z16: 105 of 105 tiles identical
+whole map   z11: 2 of 2 tiles identical
+whole map   z12: 2 of 3 tiles identical, differing: 2265/1411; 3.45% of their pixels, median step 28 of 255, largest 74
+whole map   z13: 7 of 7 tiles identical
+whole map   z14: 17 of 17 tiles identical
+whole map   z15: 58 of 58 tiles identical
+whole map   z16: 117 of 117 tiles identical
 1 tiles differ (with a relation with lists nearby), 0 of them unexpectedly
 routes with a repeated row in lists_patch: 1
 
 ## Diff updates against a fresh import of the same data (patch)
 after the edits:
-31 of 31 tables identical, 0 more with the rings in another order; 331 rows in all tables upstream
+31 of 31 tables identical, 0 more with the rings in another order; 359 rows in all tables upstream
 after touching every relation:
-31 of 31 tables identical, 0 more with the rings in another order; 331 rows in all tables upstream
+31 of 31 tables identical, 0 more with the rings in another order; 359 rows in all tables upstream
 
 ## A database imported with the upstream mapping, updated with the new one
 after the edits:
-27 of 31 tables identical, 0 more with the rings in another order; 331 rows in all tables upstream
-osm_route_members: 61 -> 49 rows
-osm_route_members_gen0: 61 -> 49 rows
-osm_route_members_gen1: 61 -> 49 rows
-osm_routes: 85 -> 59 rows
+27 of 31 tables identical, 0 more with the rings in another order; 359 rows in all tables upstream
+osm_route_members: 66 -> 53 rows
+osm_route_members_gen0: 66 -> 53 rows
+osm_route_members_gen1: 66 -> 53 rows
+osm_routes: 90 -> 63 rows
 after touching every relation:
-31 of 31 tables identical, 0 more with the rings in another order; 331 rows in all tables upstream
+31 of 31 tables identical, 0 more with the rings in another order; 359 rows in all tables upstream
 
 ## Why route_members isn't simply given multi_values: [route]
 fresh: most rows for one member way in route_members, gen1, gen0: 1 1 1
