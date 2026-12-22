@@ -108,14 +108,11 @@ for i, t in tags.items():
     elif got[i] != want:
         wrong.append((i, t["route"], t.get("network"), dict(got[i])))
 print(f"{sum(map(len, got.values()))} route rows checked against the tags, {len(wrong)} wrong", *wrong[:10])
-# imposm skips a relation when the extract lacks one of its ways, or a node of one.
-refs = open("work/missing.txt").read()
-cut = {int(i) for i in re.findall(r"^w\d+ in r(\d+)", refs, re.M)}
-short = set(re.findall(r"^n\d+ in (w\d+)", refs, re.M))
-if short:
-    cut |= {i for i, _, ms, _ in relations(opl) if any(m.split("@")[0] in short for m in ms)}
-print(f"{len(missing)} relations not imported ({len(lists & set(missing))} with a list), {len(set(missing) - cut)} of them complete in the extract", *sorted(set(missing) - cut)[:10])
-bad += len(lists & set(missing) - cut)
+# imposm skips a relation when the extract lacks one of its ways.
+present = set(open("work/ways.txt").read().split())
+cut = {i for i, _, ms, _ in relations(opl) if any(m[0] == "w" and m.split("@")[0] not in present for m in ms)}
+print(f"{len(missing)} relations not imported ({len(lists & set(missing))} with a list), {len(set(missing) - cut)} of them with all their ways in the extract", *sorted(set(missing) - cut)[:10])
+bad += len(set(missing) - cut)
 
 multiplicity = {i: Counter(m[1:].split("@")[0] for m in ms if m[0] == "w") for i, _, ms, _ in relations(opl) if i in lists}
 for t in ("osm_route_members", "osm_route_members_gen1", "osm_route_members_gen0"):

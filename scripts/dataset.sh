@@ -15,7 +15,7 @@ section() { echo; echo "## $*"; }
 section "Extract"
 db osmium fileinfo -g header.option.osmosis_replication_timestamp "$pbf"
 db osmium tags-filter -R "$pbf" r/type=route -O -o /work/routes.osm.pbf 2>/dev/null; db osmium cat -f opl /work/routes.osm.pbf > work/routes.opl
-db osmium check-refs -r -i "$pbf" 2>/dev/null > work/missing.txt || true
+db osmium tags-filter "$pbf" r/type=route -O -o /work/whole.osm.pbf 2>/dev/null; db osmium cat -t way -f opl /work/whole.osm.pbf 2>/dev/null | cut -d' ' -f1 > work/ways.txt
 python3 - <<'P'
 import collections, json, sys
 sys.path.insert(0, "scripts")
@@ -67,7 +67,6 @@ python3 scripts/render.py tiles 4001 4002 "$patch" with "$tiles" any | tail -1
 
 if [[ $extras == *" split "* ]]; then
   section "Separate relations (upstream mapping) against lists (patch): every way, tiles and time"
-  db osmium tags-filter "$pbf" r/type=route -O -o /work/whole.osm.pbf 2>/dev/null
   db osmium cat -t node -t way /work/whole.osm.pbf -O -o /work/nw.osm.pbf 2>/dev/null
   db osmium cat -t relation -f opl /work/whole.osm.pbf 2>/dev/null | python3 scripts/split.py > work/split.opl
   db osmium cat /work/nw.osm.pbf /evidence/work/split.opl -O -o /work/split.osm.pbf 2>/dev/null
