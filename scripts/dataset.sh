@@ -53,18 +53,22 @@ check python3 scripts/render.py sql "$base" 4001 "$patch" 4002 "$repeats" "out/$
 section "Whole tiles over HTTP, alternating (two databases, the planner's own choices)"
 check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name"; swapped
 
-section "How the planner reads the route tables, after ANALYZE 20 times on each side"
-check python3 scripts/render.py plans "$base" "$patch"
+section "Plans of the queries on the route tables, after ANALYZE 20 times on each side"
+check python3 scripts/render.py plans "$base" "$patch" "out/$name"
 
 section "Pictures"
 while read -r place dataset target zoom cols rows; do
   if [ "$dataset" = "$name" ]; then check python3 scripts/render.py picture 4001 4002 "$patch" "$place" "$target" "$zoom" "$cols" "$rows" </dev/null; fi
 done < places.txt
 
-# From here on everything is read from one database, except the route tables, with rows in a
-# fixed order and without parallel workers, hash aggregation and synchronized scans.
-section "Upstream against patch: every member outside relations with lists, and tiles away from them"
+# From here on everything is read from one database, except the route tables. For comparing
+# results, rows come in a fixed order: see serve.sh.
 check scripts/share.sh "$base" "$base" r_base; check scripts/share.sh "$patch" "$base" r_patch
+section "Whole tiles over HTTP, alternating (one database with both sets of route tables, the planner's own choices)"
+check scripts/serve.sh base base "$base" 4001 r_base any; check scripts/serve.sh patch patch "$base" 4002 r_patch any
+check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name-swapped"; swapped
+
+section "Upstream against patch: every member outside relations with lists, and tiles away from them"
 check scripts/serve.sh base base "$base" 4001 r_base; check scripts/serve.sh patch patch "$base" 4002 r_patch
 check python3 scripts/render.py members "$base" 4002 r_base r_patch ordinary
 check python3 scripts/render.py tiles 4001 4002 "$patch" without "$tiles"

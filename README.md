@@ -79,7 +79,7 @@ Every tile was timed with PostgreSQL's own choice of plan, in two separate datab
 
 A tile with such a trail has more to draw. Against *separate relations* for the same trail, it takes as long: SEPARATE. That comparison uses the controlled ordering above.
 
-PLANS
+**Query plans.** Each query is saved with its plan on both sides, such as [Denmark's](results/denmark/denmark-plans.txt). `osm_routes` is small, so PostgreSQL either looks routes up by index or reads the whole table. `ANALYZE` takes a random sample, so that choice can change without any change in the data. PLANNOISE When the two databases happen to differ there, the query shows a difference that has nothing to do with the mapping.
 
 ### Pictures
 

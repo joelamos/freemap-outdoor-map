@@ -84,7 +84,7 @@ jobs:
       - run: |
           set -o pipefail; git log -1 --format='scripts at %H'
           if [ -n "${{ matrix.dataset }}" ]; then
-            scripts/dataset.sh ${{ matrix.dataset }} ${{ matrix.args }} 2>&1 | tee "out/${{ matrix.dataset }}.txt"
+            scripts/${{ matrix.args == 'probe' && 'probe' || 'dataset' }}.sh ${{ matrix.dataset }} ${{ matrix.args }} 2>&1 | tee "out/${{ matrix.dataset }}.txt"
           else
             scripts/fixture.sh 2>&1 | tee out/fixture.txt
           fi
@@ -137,4 +137,15 @@ jobs:
         include:
           - { dataset: germany, path: europe/germany, args: "1 base 200 40 split", suffix: -1 }
           - { dataset: germany, path: europe/germany, args: "1 patch 100 40", suffix: -2 }
+    steps: *steps
+
+  # Temporary: why two members differ when osm_routes is doubled.
+  probe:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'probe')
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      matrix:
+        include:
+          - { dataset: germany, path: europe/germany, args: probe, suffix: -probe }
     steps: *steps

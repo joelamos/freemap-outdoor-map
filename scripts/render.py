@@ -14,10 +14,9 @@ render.py export <port a> <port b> <db> <relation or lat,lon> <zoom>
 render.py sql <db a> <port a> <db b> <port b> <repeats> <out>
     Captures the queries on the route tables as the renderer sends them, saves their
     plans and times them alternately.
-render.py plans <db a> <db b>
-    Runs ANALYZE 20 times on each side and counts how often the planner reads a route table
-    whole for each query that `sql` captured. ANALYZE takes a random sample, so with the same
-    rows the choice can still change.
+render.py plans <db a> <db b> <out>
+    Runs ANALYZE 20 times on each side and counts the plans of each query that `sql`
+    captured. ANALYZE takes a random sample, so the plan can change with the same rows.
 render.py bench <db a> <port a> <db b> <port b> <repeats> <out> [name of a]
     Times whole tiles over HTTP alternately.
 render.py picture <port a> <port b> <db> <name> <relation or lat,lon> <zoom> <columns> <rows>
@@ -200,11 +199,22 @@ def members(db, port, a, b, which):
         inner, n = re.subn(r"geometry && ST_Expand\(ST_MakeEnvelope\(.*?3857\), [^)]*\)", "member NOT IN (SELECT member FROM skip)", inner, flags=re.S)
         assert n == 1, inner
         of = {s: "SELECT member," + re.sub(r"\bosm_route(s|_members(_gen[01])?)\b", rf"{s}.\g<0>", inner) for s in (a, b)}
-        na, nb, gone, new = query(db, f"""WITH skip AS MATERIALIZED ({skip}), a AS MATERIALIZED ({of[a]}), b AS MATERIALIZED ({of[b]})
-            SELECT (SELECT count(*) FROM a), (SELECT count(*) FROM b), (SELECT count(*) FROM (TABLE a EXCEPT ALL TABLE b) AS gone),
-                   (SELECT count(*) FROM (TABLE b EXCEPT ALL TABLE a) AS new)""")[0]
-        failed += gone + new
-        print(f"{name:<14} {na} members, " + ("identical" if not gone + new else f"DIFFERENT: {nb} in the other, {gone} only in {a}, {new} only in {b}"), flush=True)
+        # `member` holds node and way ids. Where a node and a way with the same id are both route
+        # members, the query puts them in one group and takes the geometry that comes first.
+        table = re.search(r"osm_route_members(_gen[01])?", inner)[0]
+        rows = query(db, f"""WITH skip AS MATERIALIZED ({skip}), a AS MATERIALIZED ({of[a]}), b AS MATERIALIZED ({of[b]})
+            SELECT (SELECT count(*) FROM a), (SELECT count(*) FROM b), d.* FROM (VALUES (1)) AS one LEFT JOIN (
+                SELECT coalesce(a.member, b.member) AS member, coalesce(to_jsonb(a) - 'geometry' = to_jsonb(b) - 'geometry', false) AS same,
+                       (SELECT count(DISTINCT type) FROM {a}.{table} AS m WHERE m.member = a.member) AS types
+                FROM a FULL JOIN b ON a.member = b.member WHERE a IS DISTINCT FROM b) AS d ON true""")
+        na, nb = rows[0][:2]
+        differ = [r[2:] for r in rows if r[2] is not None]
+        clash = [m for m, same, types in differ if same and types > 1]
+        failed += len(differ) - len(clash)
+        print(f"{name:<14} {na} members, " + "; ".join(filter(None, [
+            "" if differ or na != nb else "identical",
+            f"{len(clash)} with the same routes and labels, but the other geometry of a node and a way that share an id ({' '.join(map(str, clash[:5]))})" if clash else "",
+            f"DIFFERENT: {len(differ) - len(clash)}, such as {[m for m, *_ in differ if m not in clash][:5]}; {nb} members in the other" if len(differ) > len(clash) else ""])), flush=True)
     sys.exit(failed > 0)
 
 
@@ -237,28 +247,29 @@ def sql(db_a, port_a, db_b, port_b, repeats, out):
     json.dump([(f"{label} z{z} {kind}", s) for label, z, _, _, found in captured for kind, s in found], open("work/statements.json", "w"))
 
 
-def plans(db_a, db_b):
+def plans(db_a, db_b, out):
     import psycopg2
     statements, rounds = json.load(open("work/statements.json")), 20
-    whole = {}
+    seen = {}
     for side, db in enumerate((db_a, db_b)):
         conn = psycopg2.connect(host="127.0.0.1", user="postgres", dbname=db)
         conn.autocommit = True
         cur = conn.cursor()
         for _ in range(rounds):
-            cur.execute("ANALYZE osm_routes, osm_route_members, osm_route_members_gen1, osm_route_members_gen0")
+            cur.execute("ANALYZE osm_routes, osm_route_members, osm_route_members_gen1, osm_route_members_gen0, osm_roads")
             for name, statement in statements:
                 cur.execute("EXPLAIN " + statement)
-                plan = "\n".join(line for line, in cur.fetchall())
-                for table in ("osm_routes", "osm_route_members"):
-                    whole.setdefault((table, name), [0, 0])[side] += f"Seq Scan on {table}" in plan
+                shape = "\n".join(re.sub(r"  \(cost=.*", "", line) for line, in cur.fetchall() if "(cost=" in line)
+                seen.setdefault(name, {}).setdefault(shape, [0, 0])[side] += 1
         conn.close()
-    for table in ("osm_routes", "osm_route_members"):
-        counts = {name: n for (t, name), n in whole.items() if t == table}
-        print(f"{table}: {sum(n == [0, 0] for n in counts.values())} queries never read it whole, {sum(n == [rounds, rounds] for n in counts.values())} always do")
-        for name, (a, b) in counts.items():
-            if [a, b] not in ([0, 0], [rounds, rounds]):
-                print(f"  {name}: whole after {a} of {rounds} ANALYZE runs upstream, {b} of {rounds} with the patch")
+    varied = {name: shapes for name, shapes in seen.items() if len(shapes) > 1}
+    print(f"{len(seen) - len(varied)} of {len(seen)} queries always have one plan, the same on both sides")
+    with open(f"{out}-shapes.txt", "w") as f:
+        for name, shapes in varied.items():
+            ranked = sorted(shapes.items(), key=lambda s: -sum(s[1]))
+            print(f"  {name}: " + ", ".join(f"plan {chr(65 + i)} {a} times upstream and {b} with the patch" for i, (_, (a, b)) in enumerate(ranked)))
+            for i, (shape, _) in enumerate(ranked):
+                f.write(f"== {name}, plan {chr(65 + i)}\n{shape}\n\n")
 
 
 def bench(db_a, port_a, db_b, port_b, repeats, out, of_a="upstream"):
