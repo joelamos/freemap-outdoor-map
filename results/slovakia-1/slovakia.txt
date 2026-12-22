@@ -1,0 +1,95 @@
+
+## Extract
+2026-12-21T21:22:51Z
+0 relations with lists: []
+
+## Imports, alternating
+slovakia_base import: 137.28 s wall, 280.83 s user, 1459 MiB peak
+  disk used, free:   44G  102G
+slovakia_patch import: 141.38 s wall, 279.52 s user, 1435 MiB peak
+  disk used, free:   46G   99G
+slovakia_patch import: 133.68 s wall, 278.31 s user, 1431 MiB peak
+  disk used, free:   46G   99G
+slovakia_base import: 136.83 s wall, 276.48 s user, 1365 MiB peak
+  disk used, free:   46G   99G
+slovakia_base import: 134.29 s wall, 277.02 s user, 1402 MiB peak
+  disk used, free:   46G   99G
+slovakia_patch import: 134.38 s wall, 276.75 s user, 1367 MiB peak
+  disk used, free:   46G   99G
+slovakia_patch import: 136.13 s wall, 275.64 s user, 1352 MiB peak
+  disk used, free:   46G   99G
+slovakia_base import: 135.62 s wall, 279.77 s user, 1551 MiB peak
+  disk used, free:   46G   99G
+base wall median 136.2 [134.3-137.3] s; user median 278.4 [276.5-280.8] s; peak memory median 1430.5 [1365.0-1551.0] MiB; 4 runs
+patch wall median 135.3 [133.7-141.4] s; user median 277.5 [275.6-279.5] s; peak memory median 1399.0 [1352.0-1435.0] MiB; 4 runs
+
+## Size
+base: database 2642810547 B, route tables 139485184 B, 5492 routes, 162369 members
+patch: database 2642958003 B, route tables 139542528 B, 5492 routes, 162369 members
+
+## Tables
+22 of 31 tables identical, 7 more with the rings in another order: osm_buildings, osm_landcovers, osm_places, osm_power_generators, osm_waterareas, osm_waterareas_gen0, osm_waterareas_gen1; 7925784 rows in all tables upstream
+5889 relations with a single mapped route value, 0 with a list
+osm_landcovers_gen0: 20999 -> 20999 rows, total area -0.00038%
+osm_landcovers_gen1: 75796 -> 75796 rows, total area +0.00001%
+5492 route rows checked against the tags, 0 wrong
+397 relations not imported (0 with a list), 0 of them with all their ways in the extract
+osm_route_members: 0 member ways of relations with lists, 0 with more or fewer rows than memberships
+osm_route_members_gen1: 0 member ways of relations with lists, 0 with more or fewer rows than memberships
+osm_route_members_gen0: 0 member ways of relations with lists, 0 with more or fewer rows than memberships
+
+## Queries on the route tables, alternating
+control z9 marking, 35 -> 35 rows          upstream    34.89 ms [34.63-35.24]  patch    35.05 ms [34.77-35.34]    +0.4%
+control z10 marking, 108 -> 108 rows       upstream    43.56 ms [43.07-43.86]  patch    43.31 ms [42.84-43.71]    -0.6%
+control z11 marking, 811 -> 811 rows       upstream    69.36 ms [69.15-69.58]  patch    69.07 ms [68.86-69.27]    -0.4%
+control z12 marking, 797 -> 797 rows       upstream    61.55 ms [61.24-61.79]  patch    61.66 ms [61.50-62.02]    +0.2%
+control z12 roads, 32902 -> 32902 rows     upstream   101.12 ms [100.44-101.74]  patch   101.17 ms [100.78-101.79]    +0.0%
+control z13 marking, 438 -> 438 rows       upstream    35.30 ms [35.05-35.59]  patch    35.31 ms [35.19-35.70]    +0.0%
+control z14 labels, 745 -> 745 rows        upstream    56.40 ms [56.09-56.74]  patch    56.45 ms [56.00-56.96]    +0.1%
+control z14 marking, 191 -> 191 rows       upstream    19.21 ms [19.10-19.29]  patch    19.28 ms [19.19-19.37]    +0.4%
+control z14 roads, 3467 -> 3467 rows       upstream    45.38 ms [45.19-45.74]  patch    45.16 ms [44.99-45.45]    -0.5%
+control z15 labels, 149 -> 149 rows        upstream    16.63 ms [16.57-16.70]  patch    16.64 ms [16.57-16.67]    +0.0%
+control z15 marking, 69 -> 69 rows         upstream     8.87 ms [8.82-8.88]  patch     8.86 ms [8.83-8.90]    -0.2%
+control z15 roads, 384 -> 384 rows         upstream     3.21 ms [3.16-3.24]  patch     3.20 ms [3.14-3.22]    -0.1%
+control z16 labels, 140 -> 140 rows        upstream    10.11 ms [10.07-10.19]  patch    10.11 ms [10.09-10.19]    +0.0%
+control z16 marking, 11 -> 11 rows         upstream     1.92 ms [1.87-1.93]  patch     1.92 ms [1.88-1.93]    +0.0%
+control z16 roads, 477 -> 477 rows         upstream     3.43 ms [3.40-3.46]  patch     3.42 ms [3.38-3.45]    -0.3%
+
+## Whole tiles over HTTP, alternating
+control z9 280/177                         upstream    95.27 ms [94.06-97.92]  patch    95.21 ms [94.55-98.27]    -0.1%
+control z10 560/355                        upstream    66.69 ms [64.00-69.96]  patch    67.39 ms [64.01-71.29]    +1.1%
+control z11 1121/710                       upstream    99.96 ms [98.30-105.50]  patch   100.22 ms [98.39-105.00]    +0.3%
+control z12 2242/1421                      upstream   438.84 ms [432.79-445.30]  patch   435.39 ms [432.69-443.97]    -0.8%
+control z13 4485/2842                      upstream   295.63 ms [293.84-298.13]  patch   298.11 ms [294.57-301.39]    +0.8%
+control z14 8970/5685                      upstream  1323.73 ms [1312.19-1333.88]  patch  1321.55 ms [1307.69-1328.43]    -0.2%
+control z15 18026/11268                    upstream    88.27 ms [86.72-90.34]  patch    87.75 ms [86.35-89.74]    -0.6%
+control z16 35871/22736                    upstream    83.53 ms [81.36-84.59]  patch    82.74 ms [81.76-84.83]    -0.9%
+
+## Pictures
+control: 49.1530, 20.0800, z13
+
+## Upstream against patch: every way without a relation with lists, and tiles away from them
+z9 marking     6958 ways, identical
+z10 marking    25475 ways, identical
+z11 marking    80770 ways, identical
+z12+ marking   100228 ways, identical
+z14+ labels    100228 ways, identical
+legend labels  100228 ways, identical
+routes only z9: 35 of 35 tiles identical
+routes only z10: 106 of 106 tiles identical
+routes only z11: 300 of 300 tiles identical
+routes only z12: 300 of 300 tiles identical
+routes only z13: 300 of 300 tiles identical
+routes only z14: 300 of 300 tiles identical
+routes only z15: 300 of 300 tiles identical
+routes only z16: 300 of 300 tiles identical
+whole map   z9: 35 of 35 tiles identical
+whole map   z10: 106 of 106 tiles identical
+whole map   z11: 300 of 300 tiles identical
+whole map   z12: 300 of 300 tiles identical
+whole map   z13: 300 of 300 tiles identical
+whole map   z14: 300 of 300 tiles identical
+whole map   z15: 300 of 300 tiles identical
+whole map   z16: 300 of 300 tiles identical
+0 tiles differ (without a relation with lists nearby), 0 of them unexpectedly
+0 tiles differ (with a relation with lists nearby), 0 of them unexpectedly

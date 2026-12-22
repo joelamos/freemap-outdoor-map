@@ -70,7 +70,8 @@ def extent(pairs):
     for pair in pairs:
         a, b = (Image.open(io.BytesIO(p)).convert("RGB") for p in pair)
         count += a.width * a.height
-        steps += [max(p) for p in ImageChops.difference(a, b).getdata() if any(p)]
+        rgb = ImageChops.difference(a, b).tobytes()
+        steps += [step for i in range(0, len(rgb), 3) if (step := max(rgb[i:i + 3]))]
     return f"; {len(steps) / count * 100:.2f}% of their pixels, median step {st.median(steps):.0f} of 255, largest {max(steps)}" if steps else ""
 
 

@@ -1,0 +1,1829 @@
+== control z9 marking (280/177), upstream
+GroupAggregate  (cost=2565.58..5405.58 rows=200 width=284) (actual time=35.031..39.691 rows=35 loops=1)
+  Group Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+  Buffers: shared hit=1119 read=28
+  ->  Sort  (cost=2565.58..2567.22 rows=654 width=284) (actual time=34.878..35.051 rows=3161 loops=1)
+        Sort Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+        Sort Method: quicksort  Memory: 1055kB
+        Buffers: shared hit=1119 read=28
+        ->  Subquery Scan on aaa  (cost=1779.83..2535.00 rows=654 width=284) (actual time=9.940..23.838 rows=3161 loops=1)
+              Buffers: shared hit=1113 read=28
+              ->  HashAggregate  (cost=1779.83..2448.34 rows=654 width=168) (actual time=9.935..21.237 rows=3161 loops=1)
+                    Group Key: osm_route_members_gen0.member
+                    Batches: 1  Memory Usage: 4209kB
+                    Buffers: shared hit=1113 read=28
+                    ->  Nested Loop  (cost=0.58..1496.97 rows=654 width=97) (actual time=0.059..3.557 rows=3218 loops=1)
+                          Buffers: shared hit=1113 read=28
+                          ->  Index Scan using idx_network on osm_routes  (cost=0.28..42.11 rows=49 width=48) (actual time=0.033..0.083 rows=40 loops=1)
+                                Index Cond: ((network)::text = ANY ('{iwn,icn}'::text[]))
+                                Filter: ((state)::text <> 'proposed'::text)
+                                Rows Removed by Filter: 11
+                                Buffers: shared hit=19 read=2
+                          ->  Index Scan using osm_route_members_gen0_osm_id_idx on osm_route_members_gen0  (cost=0.29..29.52 rows=17 width=65) (actual time=0.028..0.080 rows=80 loops=40)
+                                Index Cond: (osm_id = osm_routes.osm_id)
+                                Filter: (geometry && '0103000020110F00000100000005000000CA968A5F75463A41AE5383D236B15641CA968A5F75463A41FA04F137662F5841FCADA07A991F4041FA04F137662F5841FCADA07A991F4041AE5383D236B15641CA968A5F75463A41AE5383D236B15641'::geometry)
+                                Rows Removed by Filter: 123
+                                Buffers: shared hit=1094 read=26
+                    SubPlan 1
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3161)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3161)
+                                  Group Key: itm.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=3161)
+                    SubPlan 2
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3161)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3161)
+                                  Group Key: itm_1.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=3161)
+Planning:
+  Buffers: shared hit=373
+Planning Time: 8.903 ms
+Execution Time: 40.219 ms
+
+== control z9 marking (280/177), patch
+GroupAggregate  (cost=2569.90..5410.65 rows=200 width=284) (actual time=35.304..39.975 rows=35 loops=1)
+  Group Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+  Buffers: shared hit=1157
+  ->  Sort  (cost=2569.90..2571.54 rows=657 width=284) (actual time=35.164..35.331 rows=3161 loops=1)
+        Sort Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+        Sort Method: quicksort  Memory: 1055kB
+        Buffers: shared hit=1157
+        ->  Subquery Scan on aaa  (cost=1780.52..2539.16 rows=657 width=284) (actual time=10.245..24.111 rows=3161 loops=1)
+              Buffers: shared hit=1151
+              ->  HashAggregate  (cost=1780.52..2452.10 rows=657 width=168) (actual time=10.240..21.504 rows=3161 loops=1)
+                    Group Key: osm_route_members_gen0.member
+                    Batches: 1  Memory Usage: 4209kB
+                    Buffers: shared hit=1151
+                    ->  Nested Loop  (cost=0.58..1496.37 rows=657 width=97) (actual time=0.029..3.842 rows=3218 loops=1)
+                          Buffers: shared hit=1151
+                          ->  Index Scan using idx_network on osm_routes  (cost=0.28..42.11 rows=49 width=48) (actual time=0.019..0.073 rows=40 loops=1)
+                                Index Cond: ((network)::text = ANY ('{iwn,icn}'::text[]))
+                                Filter: ((state)::text <> 'proposed'::text)
+                                Rows Removed by Filter: 11
+                                Buffers: shared hit=22
+                          ->  Index Scan using osm_route_members_gen0_osm_id_idx on osm_route_members_gen0  (cost=0.29..29.51 rows=17 width=65) (actual time=0.029..0.087 rows=80 loops=40)
+                                Index Cond: (osm_id = osm_routes.osm_id)
+                                Filter: (geometry && '0103000020110F00000100000005000000CA968A5F75463A41AE5383D236B15641CA968A5F75463A41FA04F137662F5841FCADA07A991F4041FA04F137662F5841FCADA07A991F4041AE5383D236B15641CA968A5F75463A41AE5383D236B15641'::geometry)
+                                Rows Removed by Filter: 123
+                                Buffers: shared hit=1129
+                    SubPlan 1
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3161)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3161)
+                                  Group Key: itm.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=3161)
+                    SubPlan 2
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3161)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3161)
+                                  Group Key: itm_1.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=3161)
+Planning:
+  Buffers: shared hit=359
+Planning Time: 8.898 ms
+Execution Time: 40.499 ms
+
+== control z10 marking (560/355), upstream
+HashAggregate  (cost=5906.52..8583.02 rows=200 width=284) (actual time=43.628..47.342 rows=108 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 2145kB
+  Buffers: shared hit=5203 read=114, temp read=4 written=26
+  ->  Subquery Scan on aaa  (cost=3611.13..5501.36 rows=1637 width=284) (actual time=18.710..39.530 rows=4175 loops=1)
+        Buffers: shared hit=5203 read=114, temp read=4 written=26
+        ->  HashAggregate  (cost=3611.13..5284.46 rows=1637 width=168) (actual time=18.706..35.764 rows=4175 loops=1)
+              Group Key: osm_route_members_gen1.member
+              Batches: 5  Memory Usage: 4337kB  Disk Usage: 200kB
+              Buffers: shared hit=5203 read=114, temp read=4 written=26
+              ->  Nested Loop  (cost=0.58..2903.13 rows=1637 width=107) (actual time=0.024..10.045 rows=5307 loops=1)
+                    Buffers: shared hit=5203 read=114
+                    ->  Index Scan using idx_network on osm_routes  (cost=0.28..80.65 rows=321 width=48) (actual time=0.008..0.143 rows=307 loops=1)
+                          Index Cond: ((network)::text = ANY ('{iwn,nwn,icn,ncn}'::text[]))
+                          Filter: ((state)::text <> 'proposed'::text)
+                          Rows Removed by Filter: 26
+                          Buffers: shared hit=103 read=1
+                    ->  Index Scan using osm_route_members_gen1_osm_id_idx on osm_route_members_gen1  (cost=0.29..8.73 rows=6 width=75) (actual time=0.021..0.031 rows=17 loops=307)
+                          Index Cond: (osm_id = osm_routes.osm_id)
+                          Filter: (geometry && '0103000020110F00000100000005000000D257E2E334783B41F04399B3A6FD5641D257E2E334783B41961C5066BEBC57416BBABDAE93743E41961C5066BEBC57416BBABDAE93743E41F04399B3A6FD5641D257E2E334783B41F04399B3A6FD5641'::geometry)
+                          Rows Removed by Filter: 89
+                          Buffers: shared hit=5100 read=113
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4175)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4175)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=4175)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4175)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4175)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=4175)
+Planning:
+  Buffers: shared hit=139 read=3
+Planning Time: 0.709 ms
+Execution Time: 47.862 ms
+
+== control z10 marking (560/355), patch
+HashAggregate  (cost=5864.77..8541.27 rows=200 width=284) (actual time=42.699..46.458 rows=108 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 2145kB
+  Buffers: shared hit=5312, temp read=4 written=26
+  ->  Subquery Scan on aaa  (cost=3601.63..5465.30 rows=1614 width=284) (actual time=18.288..38.620 rows=4175 loops=1)
+        Buffers: shared hit=5312, temp read=4 written=26
+        ->  HashAggregate  (cost=3601.63..5251.45 rows=1614 width=168) (actual time=18.284..35.054 rows=4175 loops=1)
+              Group Key: osm_route_members_gen1.member
+              Batches: 5  Memory Usage: 4337kB  Disk Usage: 200kB
+              Buffers: shared hit=5312, temp read=4 written=26
+              ->  Nested Loop  (cost=0.58..2903.57 rows=1614 width=107) (actual time=0.018..9.424 rows=5307 loops=1)
+                    Buffers: shared hit=5312
+                    ->  Index Scan using idx_network on osm_routes  (cost=0.28..79.64 rows=321 width=48) (actual time=0.009..0.139 rows=307 loops=1)
+                          Index Cond: ((network)::text = ANY ('{iwn,nwn,icn,ncn}'::text[]))
+                          Filter: ((state)::text <> 'proposed'::text)
+                          Rows Removed by Filter: 26
+                          Buffers: shared hit=104
+                    ->  Index Scan using osm_route_members_gen1_osm_id_idx on osm_route_members_gen1  (cost=0.29..8.74 rows=6 width=75) (actual time=0.019..0.029 rows=17 loops=307)
+                          Index Cond: (osm_id = osm_routes.osm_id)
+                          Filter: (geometry && '0103000020110F00000100000005000000D257E2E334783B41F04399B3A6FD5641D257E2E334783B41961C5066BEBC57416BBABDAE93743E41961C5066BEBC57416BBABDAE93743E41F04399B3A6FD5641D257E2E334783B41F04399B3A6FD5641'::geometry)
+                          Rows Removed by Filter: 89
+                          Buffers: shared hit=5208
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4175)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4175)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=4175)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4175)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4175)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=4175)
+Planning:
+  Buffers: shared hit=99
+Planning Time: 0.616 ms
+Execution Time: 46.937 ms
+
+== control z11 marking (1121/710), upstream
+HashAggregate  (cost=22542.72..36299.93 rows=1028 width=284) (actual time=67.435..74.793 rows=811 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 4209kB
+  Buffers: shared hit=495 read=114
+  ->  Subquery Scan on aaa  (cost=3650.87..19997.68 rows=10283 width=284) (actual time=7.532..60.239 rows=7067 loops=1)
+        Buffers: shared hit=495 read=114
+        ->  GroupAggregate  (cost=3650.87..18635.18 rows=10283 width=168) (actual time=7.529..54.085 rows=7067 loops=1)
+              Group Key: osm_route_members_gen1.member
+              Buffers: shared hit=495 read=114
+              ->  Sort  (cost=3650.87..3676.57 rows=10283 width=107) (actual time=7.458..8.151 rows=10479 loops=1)
+                    Sort Key: osm_route_members_gen1.member
+                    Sort Method: quicksort  Memory: 1697kB
+                    Buffers: shared hit=495 read=114
+                    ->  Hash Join  (cost=442.47..2965.61 rows=10283 width=107) (actual time=2.110..5.738 rows=10479 loops=1)
+                          Hash Cond: (osm_route_members_gen1.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=492 read=114
+                          ->  Bitmap Heap Scan on osm_route_members_gen1  (cost=269.83..2615.06 rows=20019 width=75) (actual time=1.168..2.592 rows=19772 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F000001000000050000009B282487845D3C4122B8699CFA3657419B282487845D3C417524C57586965741E5D991ECB3DB3D417524C57586965741E5D991ECB3DB3D4122B8699CFA3657419B282487845D3C4122B8699CFA365741'::geometry)
+                                Heap Blocks: exact=260
+                                Buffers: shared hit=260 read=112
+                                ->  Bitmap Index Scan on osm_route_members_gen1_geom  (cost=0.00..264.82 rows=20019 width=0) (actual time=1.149..1.149 rows=19772 loops=1)
+                                      Index Cond: (geometry && '0103000020110F000001000000050000009B282487845D3C4122B8699CFA3657419B282487845D3C417524C57586965741E5D991ECB3DB3D417524C57586965741E5D991ECB3DB3D4122B8699CFA3657419B282487845D3C4122B8699CFA365741'::geometry)
+                                      Buffers: shared read=112
+                          ->  Hash  (cost=137.38..137.38 rows=2821 width=48) (actual time=0.938..0.939 rows=2893 loops=1)
+                                Buckets: 4096  Batches: 1  Memory Usage: 279kB
+                                Buffers: shared hit=232 read=2
+                                ->  Index Scan using idx_network on osm_routes  (cost=0.28..137.38 rows=2821 width=48) (actual time=0.010..0.603 rows=2893 loops=1)
+                                      Index Cond: ((network)::text = ANY ('{iwn,nwn,rwn,icn,ncn,rcn}'::text[]))
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 30
+                                      Buffers: shared hit=232 read=2
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=7067)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=7067)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=7067)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=7067)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=7067)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=7067)
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.420 ms
+Execution Time: 74.994 ms
+
+== control z11 marking (1121/710), patch
+HashAggregate  (cost=22000.26..35396.14 rows=1001 width=284) (actual time=67.458..74.812 rows=811 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 4209kB
+  Buffers: shared hit=611
+  ->  Subquery Scan on aaa  (cost=3611.79..19523.03 rows=10009 width=284) (actual time=7.336..60.354 rows=7067 loops=1)
+        Buffers: shared hit=611
+        ->  GroupAggregate  (cost=3611.79..18196.84 rows=10009 width=168) (actual time=7.332..54.121 rows=7067 loops=1)
+              Group Key: osm_route_members_gen1.member
+              Buffers: shared hit=611
+              ->  Sort  (cost=3611.79..3636.82 rows=10009 width=107) (actual time=7.259..8.046 rows=10479 loops=1)
+                    Sort Key: osm_route_members_gen1.member
+                    Sort Method: quicksort  Memory: 1697kB
+                    Buffers: shared hit=611
+                    ->  Hash Join  (cost=434.03..2946.75 rows=10009 width=107) (actual time=1.867..5.534 rows=10479 loops=1)
+                          Hash Cond: (osm_route_members_gen1.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=608
+                          ->  Bitmap Heap Scan on osm_route_members_gen1  (cost=262.39..2601.95 rows=19485 width=75) (actual time=0.915..2.364 rows=19772 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F000001000000050000009B282487845D3C4122B8699CFA3657419B282487845D3C417524C57586965741E5D991ECB3DB3D417524C57586965741E5D991ECB3DB3D4122B8699CFA3657419B282487845D3C4122B8699CFA365741'::geometry)
+                                Heap Blocks: exact=260
+                                Buffers: shared hit=372
+                                ->  Bitmap Index Scan on osm_route_members_gen1_geom  (cost=0.00..257.52 rows=19485 width=0) (actual time=0.895..0.896 rows=19772 loops=1)
+                                      Index Cond: (geometry && '0103000020110F000001000000050000009B282487845D3C4122B8699CFA3657419B282487845D3C417524C57586965741E5D991ECB3DB3D417524C57586965741E5D991ECB3DB3D4122B8699CFA3657419B282487845D3C4122B8699CFA365741'::geometry)
+                                      Buffers: shared hit=112
+                          ->  Hash  (cost=136.37..136.37 rows=2821 width=48) (actual time=0.948..0.949 rows=2893 loops=1)
+                                Buckets: 4096  Batches: 1  Memory Usage: 279kB
+                                Buffers: shared hit=236
+                                ->  Index Scan using idx_network on osm_routes  (cost=0.28..136.37 rows=2821 width=48) (actual time=0.010..0.622 rows=2893 loops=1)
+                                      Index Cond: ((network)::text = ANY ('{iwn,nwn,rwn,icn,ncn,rcn}'::text[]))
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 30
+                                      Buffers: shared hit=236
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=7067)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=7067)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=7067)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=7067)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=7067)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=7067)
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.423 ms
+Execution Time: 75.011 ms
+
+== control z12 marking (2242/1421), upstream
+HashAggregate  (cost=31833.35..49123.54 rows=1292 width=284) (actual time=57.522..64.293 rows=797 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 4209kB
+  Buffers: shared hit=502 read=74
+  ->  Subquery Scan on aaa  (cost=8050.32..28634.66 rows=12924 width=284) (actual time=7.426..51.586 rows=5236 loops=1)
+        Buffers: shared hit=502 read=74
+        ->  GroupAggregate  (cost=8050.32..26922.23 rows=12924 width=168) (actual time=7.422..46.913 rows=5236 loops=1)
+              Group Key: osm_route_members.member
+              Buffers: shared hit=502 read=74
+              ->  Sort  (cost=8050.32..8082.86 rows=13014 width=293) (actual time=7.358..7.933 rows=9047 loops=1)
+                    Sort Key: osm_route_members.member
+                    Sort Method: quicksort  Memory: 2687kB
+                    Buffers: shared hit=502 read=74
+                    ->  Hash Join  (cost=385.69..7160.96 rows=13014 width=293) (actual time=2.012..5.386 rows=9047 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=502 read=74
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=181.79..6776.35 rows=13485 width=261) (actual time=0.833..2.399 rows=13596 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F00000100000005000000DD183A68F4A93C413434AF94164A5741DD183A68F4A93C415CEA5C81DC79574182F1F01A0C693D415CEA5C81DC79574182F1F01A0C693D413434AF94164A5741DD183A68F4A93C413434AF94164A5741'::geometry)
+                                Heap Blocks: exact=433
+                                Buffers: shared hit=433 read=74
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..178.42 rows=13485 width=0) (actual time=0.803..0.804 rows=13596 loops=1)
+                                      Index Cond: (geometry && '0103000020110F00000100000005000000DD183A68F4A93C413434AF94164A5741DD183A68F4A93C415CEA5C81DC79574182F1F01A0C693D415CEA5C81DC79574182F1F01A0C693D413434AF94164A5741DD183A68F4A93C413434AF94164A5741'::geometry)
+                                      Buffers: shared read=74
+                          ->  Hash  (cost=137.65..137.65 rows=5300 width=48) (actual time=1.174..1.174 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=69
+                                ->  Seq Scan on osm_routes  (cost=0.00..137.65 rows=5300 width=48) (actual time=0.007..0.564 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=69
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=5236)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=5236)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=5236)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=5236)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=5236)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=5236)
+Planning:
+  Buffers: shared hit=116 read=5
+Planning Time: 0.669 ms
+Execution Time: 64.399 ms
+
+== control z12 marking (2242/1421), patch
+HashAggregate  (cost=32671.23..50523.49 rows=1334 width=284) (actual time=57.008..63.840 rows=797 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 4209kB
+  Buffers: shared hit=576
+  ->  Subquery Scan on aaa  (cost=8108.17..29369.34 rows=13341 width=284) (actual time=6.883..51.179 rows=5236 loops=1)
+        Buffers: shared hit=576
+        ->  GroupAggregate  (cost=8108.17..27601.65 rows=13341 width=168) (actual time=6.878..46.340 rows=5236 loops=1)
+              Group Key: osm_route_members.member
+              Buffers: shared hit=576
+              ->  Sort  (cost=8108.17..8141.83 rows=13463 width=300) (actual time=6.818..7.374 rows=9047 loops=1)
+                    Sort Key: osm_route_members.member
+                    Sort Method: quicksort  Memory: 2687kB
+                    Buffers: shared hit=576
+                    ->  Hash Join  (cost=390.50..7184.83 rows=13463 width=300) (actual time=1.886..5.066 rows=9047 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=576
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=187.60..6794.99 rows=13951 width=268) (actual time=0.701..2.114 rows=13596 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F00000100000005000000DD183A68F4A93C413434AF94164A5741DD183A68F4A93C415CEA5C81DC79574182F1F01A0C693D415CEA5C81DC79574182F1F01A0C693D413434AF94164A5741DD183A68F4A93C413434AF94164A5741'::geometry)
+                                Heap Blocks: exact=434
+                                Buffers: shared hit=508
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..184.11 rows=13951 width=0) (actual time=0.671..0.672 rows=13596 loops=1)
+                                      Index Cond: (geometry && '0103000020110F00000100000005000000DD183A68F4A93C413434AF94164A5741DD183A68F4A93C415CEA5C81DC79574182F1F01A0C693D415CEA5C81DC79574182F1F01A0C693D413434AF94164A5741DD183A68F4A93C413434AF94164A5741'::geometry)
+                                      Buffers: shared hit=74
+                          ->  Hash  (cost=136.65..136.65 rows=5300 width=48) (actual time=1.181..1.181 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=68
+                                ->  Seq Scan on osm_routes  (cost=0.00..136.65 rows=5300 width=48) (actual time=0.006..0.585 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=68
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=5236)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=5236)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=5236)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=5236)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=5236)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=5236)
+Planning:
+  Buffers: shared hit=120
+Planning Time: 0.640 ms
+Execution Time: 63.947 ms
+
+== control z12 roads (2242/1421), upstream
+Gather Merge  (cost=32240.16..38172.84 rows=50848 width=267) (actual time=55.540..65.583 rows=32902 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=1475 read=672
+  ->  Sort  (cost=31240.14..31303.70 rows=25424 width=267) (actual time=45.514..46.018 rows=10967 loops=3)
+        Sort Key: osm_roads.z_order, (CASE WHEN (((osm_roads.type)::text = 'rail'::text) AND ((osm_roads.service)::text = ANY ('{"",main}'::text[]))) THEN 2 ELSE 1 END), osm_roads.osm_id
+        Sort Method: quicksort  Memory: 2399kB
+        Buffers: shared hit=1475 read=672
+        Worker 0:  Sort Method: quicksort  Memory: 2166kB
+        Worker 1:  Sort Method: quicksort  Memory: 2096kB
+        ->  Parallel Hash Left Join  (cost=3410.56..29379.87 rows=25424 width=267) (actual time=13.675..19.626 rows=10967 loops=3)
+              Hash Cond: ((- osm_roads.osm_id) = osm_route_members.member)
+              Buffers: shared hit=1445 read=672
+              ->  Parallel Bitmap Heap Scan on osm_roads  (cost=464.41..25668.21 rows=14199 width=227) (actual time=2.508..5.859 rows=10636 loops=3)
+                    Recheck Cond: (geometry && '0103000020110F000001000000050000009D5947CA00F43C41638432AD995C57419D5947CA00F43C412D9AD96859675741C2B0E3B8FF1E3D412D9AD96859675741C2B0E3B8FF1E3D41638432AD995C57419D5947CA00F43C41638432AD995C5741'::geometry)
+                    Filter: (((type)::text <> 'footway'::text) OR (COALESCE((tags -> 'footway'::text), ''::text) <> ALL ('{sidewalk,crossing,traffic_island}'::text[])))
+                    Rows Removed by Filter: 1712
+                    Heap Blocks: exact=517
+                    Buffers: shared hit=1371 read=225
+                    ->  Bitmap Index Scan on osm_roads_geom  (cost=0.00..455.89 rows=34201 width=0) (actual time=2.376..2.376 rows=37044 loops=1)
+                          Index Cond: (geometry && '0103000020110F000001000000050000009D5947CA00F43C41638432AD995C57419D5947CA00F43C412D9AD96859675741C2B0E3B8FF1E3D412D9AD96859675741C2B0E3B8FF1E3D41638432AD995C57419D5947CA00F43C41638432AD995C5741'::geometry)
+                          Buffers: shared read=225
+              ->  Parallel Hash  (cost=2190.09..2190.09 rows=60485 width=8) (actual time=10.829..10.829 rows=48433 loops=3)
+                    Buckets: 262144  Batches: 1  Memory Usage: 7808kB
+                    Buffers: shared hit=6 read=447
+                    ->  Parallel Index Only Scan using osm_route_members_type_member_idx on osm_route_members  (cost=0.42..2190.09 rows=60485 width=8) (actual time=0.043..4.088 rows=48433 loops=3)
+                          Index Cond: (type = 1)
+                          Heap Fetches: 0
+                          Buffers: shared hit=6 read=447
+Planning:
+  Buffers: shared hit=187
+Planning Time: 0.625 ms
+Execution Time: 67.211 ms
+
+== control z12 roads (2242/1421), patch
+Gather Merge  (cost=30937.43..36561.85 rows=48206 width=265) (actual time=53.213..62.906 rows=32902 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=2140
+  ->  Sort  (cost=29937.40..29997.66 rows=24103 width=265) (actual time=44.746..45.273 rows=10967 loops=3)
+        Sort Key: osm_roads.z_order, (CASE WHEN (((osm_roads.type)::text = 'rail'::text) AND ((osm_roads.service)::text = ANY ('{"",main}'::text[]))) THEN 2 ELSE 1 END), osm_roads.osm_id
+        Sort Method: quicksort  Memory: 2341kB
+        Buffers: shared hit=2140
+        Worker 0:  Sort Method: quicksort  Memory: 2128kB
+        Worker 1:  Sort Method: quicksort  Memory: 2191kB
+        ->  Parallel Hash Left Join  (cost=3378.49..28183.08 rows=24103 width=265) (actual time=12.602..18.632 rows=10967 loops=3)
+              Hash Cond: ((- osm_roads.osm_id) = osm_route_members.member)
+              Buffers: shared hit=2110
+              ->  Parallel Bitmap Heap Scan on osm_roads  (cost=438.10..24620.34 rows=13380 width=225) (actual time=1.989..5.670 rows=10636 loops=3)
+                    Recheck Cond: (geometry && '0103000020110F000001000000050000009D5947CA00F43C41638432AD995C57419D5947CA00F43C412D9AD96859675741C2B0E3B8FF1E3D412D9AD96859675741C2B0E3B8FF1E3D41638432AD995C57419D5947CA00F43C41638432AD995C5741'::geometry)
+                    Filter: (((type)::text <> 'footway'::text) OR (COALESCE((tags -> 'footway'::text), ''::text) <> ALL ('{sidewalk,crossing,traffic_island}'::text[])))
+                    Rows Removed by Filter: 1712
+                    Heap Blocks: exact=485
+                    Buffers: shared hit=1589
+                    ->  Bitmap Index Scan on osm_roads_geom  (cost=0.00..430.07 rows=32225 width=0) (actual time=1.860..1.860 rows=37044 loops=1)
+                          Index Cond: (geometry && '0103000020110F000001000000050000009D5947CA00F43C41638432AD995C57419D5947CA00F43C412D9AD96859675741C2B0E3B8FF1E3D412D9AD96859675741C2B0E3B8FF1E3D41638432AD995C57419D5947CA00F43C41638432AD995C5741'::geometry)
+                          Buffers: shared hit=225
+              ->  Parallel Hash  (cost=2185.77..2185.77 rows=60370 width=8) (actual time=10.293..10.293 rows=48433 loops=3)
+                    Buckets: 262144  Batches: 1  Memory Usage: 7776kB
+                    Buffers: shared hit=453
+                    ->  Parallel Index Only Scan using osm_route_members_type_member_idx on osm_route_members  (cost=0.42..2185.77 rows=60370 width=8) (actual time=0.035..3.780 rows=48433 loops=3)
+                          Index Cond: (type = 1)
+                          Heap Fetches: 0
+                          Buffers: shared hit=453
+Planning:
+  Buffers: shared hit=189
+Planning Time: 0.582 ms
+Execution Time: 64.522 ms
+
+== control z13 marking (4485/2842), upstream
+HashAggregate  (cost=22103.30..33531.96 rows=854 width=284) (actual time=33.360..37.395 rows=438 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 2137kB
+  Buffers: shared hit=428
+  ->  Subquery Scan on aaa  (cost=6404.49..19988.41 rows=8545 width=284) (actual time=4.497..29.964 rows=3131 loops=1)
+        Buffers: shared hit=428
+        ->  GroupAggregate  (cost=6404.49..18856.20 rows=8545 width=168) (actual time=4.491..27.108 rows=3131 loops=1)
+              Group Key: osm_route_members.member
+              Buffers: shared hit=428
+              ->  Sort  (cost=6404.49..6425.85 rows=8545 width=293) (actual time=4.451..4.756 rows=5044 loops=1)
+                    Sort Key: osm_route_members.member
+                    Sort Method: quicksort  Memory: 1383kB
+                    Buffers: shared hit=428
+                    ->  Hash Join  (cost=323.41..5846.46 rows=8545 width=293) (actual time=1.673..3.577 rows=5044 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=428
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=119.51..5523.91 rows=8855 width=261) (actual time=0.488..1.322 rows=8955 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F000001000000050000000D8D0A5148E33C414051E38E6B5857410D8D0A5148E33C41542C3A854E70574162F9652AD4423D41542C3A854E70574162F9652AD4423D414051E38E6B5857410D8D0A5148E33C414051E38E6B585741'::geometry)
+                                Heap Blocks: exact=299
+                                Buffers: shared hit=359
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..117.29 rows=8855 width=0) (actual time=0.468..0.468 rows=8955 loops=1)
+                                      Index Cond: (geometry && '0103000020110F000001000000050000000D8D0A5148E33C414051E38E6B5857410D8D0A5148E33C41542C3A854E70574162F9652AD4423D41542C3A854E70574162F9652AD4423D414051E38E6B5857410D8D0A5148E33C414051E38E6B585741'::geometry)
+                                      Buffers: shared hit=60
+                          ->  Hash  (cost=137.65..137.65 rows=5300 width=48) (actual time=1.180..1.180 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=69
+                                ->  Seq Scan on osm_routes  (cost=0.00..137.65 rows=5300 width=48) (actual time=0.006..0.567 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=69
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.002 rows=1 loops=3131)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3131)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=3131)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.002 rows=1 loops=3131)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3131)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=3131)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.445 ms
+Execution Time: 37.493 ms
+
+== control z13 marking (4485/2842), patch
+HashAggregate  (cost=22745.51..34548.88 rows=882 width=284) (actual time=33.356..37.439 rows=438 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 2137kB
+  Buffers: shared hit=430
+  ->  Subquery Scan on aaa  (cost=6534.12..20561.57 rows=8824 width=284) (actual time=4.514..29.906 rows=3131 loops=1)
+        Buffers: shared hit=430
+        ->  GroupAggregate  (cost=6534.12..19392.39 rows=8824 width=168) (actual time=4.510..27.155 rows=3131 loops=1)
+              Group Key: osm_route_members.member
+              Buffers: shared hit=430
+              ->  Sort  (cost=6534.12..6556.18 rows=8824 width=300) (actual time=4.481..4.781 rows=5044 loops=1)
+                    Sort Key: osm_route_members.member
+                    Sort Method: quicksort  Memory: 1383kB
+                    Buffers: shared hit=430
+                    ->  Hash Join  (cost=325.75..5955.83 rows=8824 width=300) (actual time=1.676..3.622 rows=5044 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=430
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=122.85..5630.40 rows=9144 width=268) (actual time=0.505..1.360 rows=8955 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F000001000000050000000D8D0A5148E33C414051E38E6B5857410D8D0A5148E33C41542C3A854E70574162F9652AD4423D41542C3A854E70574162F9652AD4423D414051E38E6B5857410D8D0A5148E33C414051E38E6B585741'::geometry)
+                                Heap Blocks: exact=302
+                                Buffers: shared hit=362
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..120.56 rows=9144 width=0) (actual time=0.483..0.483 rows=8955 loops=1)
+                                      Index Cond: (geometry && '0103000020110F000001000000050000000D8D0A5148E33C414051E38E6B5857410D8D0A5148E33C41542C3A854E70574162F9652AD4423D41542C3A854E70574162F9652AD4423D414051E38E6B5857410D8D0A5148E33C414051E38E6B585741'::geometry)
+                                      Buffers: shared hit=60
+                          ->  Hash  (cost=136.65..136.65 rows=5300 width=48) (actual time=1.167..1.167 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=68
+                                ->  Seq Scan on osm_routes  (cost=0.00..136.65 rows=5300 width=48) (actual time=0.006..0.583 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=68
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=3131)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3131)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=3131)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.002 rows=1 loops=3131)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=3131)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=3131)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.429 ms
+Execution Time: 37.534 ms
+
+== control z14 labels (8970/5685), upstream
+HashAggregate  (cost=30534.84..46968.55 rows=1228 width=284) (actual time=51.324..57.556 rows=745 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 4209kB
+  Buffers: shared hit=566
+  ->  Subquery Scan on aaa  (cost=7954.83..27496.28 rows=12277 width=284) (actual time=6.177..45.929 rows=4730 loops=1)
+        Buffers: shared hit=566
+        ->  GroupAggregate  (cost=7954.83..25869.58 rows=12277 width=168) (actual time=6.173..41.648 rows=4730 loops=1)
+              Group Key: osm_route_members.member
+              Buffers: shared hit=566
+              ->  Sort  (cost=7954.83..7985.66 rows=12334 width=293) (actual time=6.119..6.630 rows=8265 loops=1)
+                    Sort Key: osm_route_members.member
+                    Sort Method: quicksort  Memory: 2496kB
+                    Buffers: shared hit=566
+                    ->  Hash Join  (cost=375.83..7116.71 rows=12334 width=293) (actual time=1.786..4.556 rows=8265 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=566
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=171.93..6741.54 rows=12781 width=261) (actual time=0.605..1.753 rows=12761 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F00000100000005000000EF947F6010BD3C413893C092DD4E5741EF947F6010BD3C41DA3A5402797757417733CE1E7E5F3D41DA3A5402797757417733CE1E7E5F3D413893C092DD4E5741EF947F6010BD3C413893C092DD4E5741'::geometry)
+                                Heap Blocks: exact=423
+                                Buffers: shared hit=497
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..168.74 rows=12781 width=0) (actual time=0.579..0.579 rows=12761 loops=1)
+                                      Index Cond: (geometry && '0103000020110F00000100000005000000EF947F6010BD3C413893C092DD4E5741EF947F6010BD3C41DA3A5402797757417733CE1E7E5F3D41DA3A5402797757417733CE1E7E5F3D413893C092DD4E5741EF947F6010BD3C413893C092DD4E5741'::geometry)
+                                      Buffers: shared hit=74
+                          ->  Hash  (cost=137.65..137.65 rows=5300 width=48) (actual time=1.177..1.177 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=69
+                                ->  Seq Scan on osm_routes  (cost=0.00..137.65 rows=5300 width=48) (actual time=0.006..0.567 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=69
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=4730)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4730)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4730)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.002 rows=1 loops=4730)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4730)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4730)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.387 ms
+Execution Time: 57.656 ms
+
+== control z14 labels (8970/5685), patch
+HashAggregate  (cost=31061.36..47829.64 rows=1253 width=284) (actual time=51.796..58.000 rows=745 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 4209kB
+  Buffers: shared hit=566
+  ->  Subquery Scan on aaa  (cost=8009.24..27960.44 rows=12529 width=284) (actual time=6.123..46.435 rows=4730 loops=1)
+        Buffers: shared hit=566
+        ->  GroupAggregate  (cost=8009.24..26300.34 rows=12529 width=168) (actual time=6.120..42.111 rows=4730 loops=1)
+              Group Key: osm_route_members.member
+              Buffers: shared hit=566
+              ->  Sort  (cost=8009.24..8040.76 rows=12607 width=300) (actual time=6.058..6.594 rows=8265 loops=1)
+                    Sort Key: osm_route_members.member
+                    Sort Method: quicksort  Memory: 2496kB
+                    Buffers: shared hit=566
+                    ->  Hash Join  (cost=379.23..7150.59 rows=12607 width=300) (actual time=1.794..4.608 rows=8265 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=566
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=176.33..6772.63 rows=13064 width=268) (actual time=0.619..1.801 rows=12761 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F00000100000005000000EF947F6010BD3C413893C092DD4E5741EF947F6010BD3C41DA3A5402797757417733CE1E7E5F3D41DA3A5402797757417733CE1E7E5F3D413893C092DD4E5741EF947F6010BD3C413893C092DD4E5741'::geometry)
+                                Heap Blocks: exact=424
+                                Buffers: shared hit=498
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..173.06 rows=13064 width=0) (actual time=0.591..0.591 rows=12761 loops=1)
+                                      Index Cond: (geometry && '0103000020110F00000100000005000000EF947F6010BD3C413893C092DD4E5741EF947F6010BD3C41DA3A5402797757417733CE1E7E5F3D41DA3A5402797757417733CE1E7E5F3D413893C092DD4E5741EF947F6010BD3C413893C092DD4E5741'::geometry)
+                                      Buffers: shared hit=74
+                          ->  Hash  (cost=136.65..136.65 rows=5300 width=48) (actual time=1.169..1.170 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=68
+                                ->  Seq Scan on osm_routes  (cost=0.00..136.65 rows=5300 width=48) (actual time=0.007..0.579 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=68
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=4730)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4730)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4730)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=4730)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=4730)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4730)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.406 ms
+Execution Time: 58.104 ms
+
+== control z14 marking (8970/5685), upstream
+HashAggregate  (cost=12402.43..18397.79 rows=448 width=284) (actual time=18.218..20.383 rows=191 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 1101kB
+  Buffers: shared hit=277
+  ->  Subquery Scan on aaa  (cost=4164.46..11292.64 rows=4484 width=284) (actual time=2.886..16.318 rows=1782 loops=1)
+        Buffers: shared hit=277
+        ->  GroupAggregate  (cost=4164.46..10698.51 rows=4484 width=168) (actual time=2.883..14.759 rows=1782 loops=1)
+              Group Key: osm_route_members.member
+              Buffers: shared hit=277
+              ->  Sort  (cost=4164.46..4175.67 rows=4484 width=293) (actual time=2.860..2.982 rows=2602 loops=1)
+                    Sort Key: osm_route_members.member
+                    Sort Method: quicksort  Memory: 608kB
+                    Buffers: shared hit=277
+                    ->  Hash Join  (cost=266.59..3892.49 rows=4484 width=293) (actual time=1.427..2.440 rows=2602 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=277
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=62.69..3626.33 rows=4646 width=261) (actual time=0.292..0.729 rows=5062 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F000001000000050000001F09504964F63C4144B0F48C325D57411F09504964F63C41CE1D20082469574147BFFD352A263D41CE1D20082469574147BFFD352A263D4144B0F48C325D57411F09504964F63C4144B0F48C325D5741'::geometry)
+                                Heap Blocks: exact=168
+                                Buffers: shared hit=208
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..61.52 rows=4646 width=0) (actual time=0.280..0.280 rows=5062 loops=1)
+                                      Index Cond: (geometry && '0103000020110F000001000000050000001F09504964F63C4144B0F48C325D57411F09504964F63C41CE1D20082469574147BFFD352A263D41CE1D20082469574147BFFD352A263D4144B0F48C325D57411F09504964F63C4144B0F48C325D5741'::geometry)
+                                      Buffers: shared hit=40
+                          ->  Hash  (cost=137.65..137.65 rows=5300 width=48) (actual time=1.131..1.132 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=69
+                                ->  Seq Scan on osm_routes  (cost=0.00..137.65 rows=5300 width=48) (actual time=0.004..0.540 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=69
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1782)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1782)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=1782)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1782)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1782)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=1782)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.371 ms
+Execution Time: 20.455 ms
+
+== control z14 marking (8970/5685), patch
+HashAggregate  (cost=12730.09..18912.80 rows=462 width=284) (actual time=18.381..20.518 rows=191 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 1113kB
+  Buffers: shared hit=275
+  ->  Subquery Scan on aaa  (cost=4251.44..11587.88 rows=4615 width=284) (actual time=2.930..16.482 rows=1782 loops=1)
+        Buffers: shared hit=275
+        ->  GroupAggregate  (cost=4251.44..10976.39 rows=4615 width=168) (actual time=2.926..14.890 rows=1782 loops=1)
+              Group Key: osm_route_members.member
+              Buffers: shared hit=275
+              ->  Sort  (cost=4251.44..4262.98 rows=4615 width=300) (actual time=2.903..3.052 rows=2602 loops=1)
+                    Sort Key: osm_route_members.member
+                    Sort Method: quicksort  Memory: 608kB
+                    Buffers: shared hit=275
+                    ->  Hash Join  (cost=267.74..3970.57 rows=4615 width=300) (actual time=1.443..2.486 rows=2602 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=275
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=64.84..3703.59 rows=4782 width=268) (actual time=0.293..0.762 rows=5062 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F000001000000050000001F09504964F63C4144B0F48C325D57411F09504964F63C41CE1D20082469574147BFFD352A263D41CE1D20082469574147BFFD352A263D4144B0F48C325D57411F09504964F63C4144B0F48C325D5741'::geometry)
+                                Heap Blocks: exact=167
+                                Buffers: shared hit=207
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..63.65 rows=4782 width=0) (actual time=0.281..0.281 rows=5062 loops=1)
+                                      Index Cond: (geometry && '0103000020110F000001000000050000001F09504964F63C4144B0F48C325D57411F09504964F63C41CE1D20082469574147BFFD352A263D41CE1D20082469574147BFFD352A263D4144B0F48C325D57411F09504964F63C4144B0F48C325D5741'::geometry)
+                                      Buffers: shared hit=40
+                          ->  Hash  (cost=136.65..136.65 rows=5300 width=48) (actual time=1.146..1.146 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=68
+                                ->  Seq Scan on osm_routes  (cost=0.00..136.65 rows=5300 width=48) (actual time=0.004..0.570 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=68
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1782)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1782)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=1782)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1782)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1782)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=1 loops=1782)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.368 ms
+Execution Time: 20.589 ms
+
+== control z14 roads (8970/5685), upstream
+Sort  (cost=39636.21..39644.17 rows=3183 width=284) (actual time=43.196..43.339 rows=3467 loops=1)
+  Sort Key: roads.z_order, (CASE WHEN (((roads.type)::text = 'rail'::text) AND ((roads.service)::text = ANY ('{"",main}'::text[]))) THEN 2 ELSE 1 END), roads.osm_id
+  Sort Method: quicksort  Memory: 664kB
+  Buffers: shared hit=19119 read=129
+  ->  Subquery Scan on roads  (cost=98.48..39451.02 rows=3183 width=284) (actual time=0.352..35.904 rows=3467 loops=1)
+        Buffers: shared hit=19119 read=129
+        ->  Append  (cost=98.48..39435.10 rows=3183 width=280) (actual time=0.351..35.517 rows=3467 loops=1)
+              Buffers: shared hit=19119 read=129
+              ->  Hash Left Join  (cost=98.48..38864.07 rows=3181 width=263) (actual time=0.351..9.157 rows=3467 loops=1)
+                    Hash Cond: ((osm_roads.osm_id = trail_runs.osm_id) AND ((osm_roads.type)::text = (trail_runs.type)::text))
+                    Buffers: shared hit=12999 read=24
+                    ->  Bitmap Heap Scan on osm_roads  (cost=43.72..3411.98 rows=3181 width=235) (actual time=0.304..1.387 rows=3467 loops=1)
+                          Recheck Cond: (geometry && '0103000020110F000001000000050000004E59D361E7083D4150841553D36157414E59D361E7083D41C249FF4183645741186F7A1DA7133D41C249FF4183645741186F7A1DA7133D4150841553D36157414E59D361E7083D4150841553D3615741'::geometry)
+                          Filter: (((type)::text <> 'footway'::text) OR (COALESCE((tags -> 'footway'::text), ''::text) <> ALL ('{sidewalk,crossing,traffic_island}'::text[])))
+                          Rows Removed by Filter: 710
+                          Heap Blocks: exact=228
+                          Buffers: shared hit=264
+                          ->  Bitmap Index Scan on osm_roads_geom  (cost=0.00..42.92 rows=3192 width=0) (actual time=0.289..0.289 rows=4177 loops=1)
+                                Index Cond: (geometry && '0103000020110F000001000000050000004E59D361E7083D4150841553D36157414E59D361E7083D41C249FF4183645741186F7A1DA7133D41C249FF4183645741186F7A1DA7133D4150841553D36157414E59D361E7083D4150841553D3615741'::geometry)
+                                Buffers: shared hit=36
+                    ->  Hash  (cost=54.70..54.70 rows=4 width=47) (actual time=0.024..0.027 rows=0 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                          Buffers: shared read=1
+                          ->  Subquery Scan on trail_runs  (cost=54.57..54.70 rows=4 width=47) (actual time=0.024..0.026 rows=0 loops=1)
+                                Buffers: shared read=1
+                                ->  GroupAggregate  (cost=54.57..54.66 rows=4 width=47) (actual time=0.024..0.026 rows=0 loops=1)
+                                      Group Key: runs.osm_id, runs.type
+                                      Buffers: shared read=1
+                                      ->  Sort  (cost=54.57..54.58 rows=4 width=48) (actual time=0.023..0.025 rows=0 loops=1)
+                                            Sort Key: runs.osm_id, runs.type
+                                            Sort Method: quicksort  Memory: 25kB
+                                            Buffers: shared read=1
+                                            ->  Subquery Scan on runs  (cost=25.55..54.53 rows=4 width=48) (actual time=0.023..0.024 rows=0 loops=1)
+                                                  Buffers: shared read=1
+                                                  ->  WindowAgg  (cost=25.55..54.49 rows=4 width=84) (actual time=0.023..0.024 rows=0 loops=1)
+                                                        Buffers: shared read=1
+                                                        ->  Incremental Sort  (cost=25.55..53.91 rows=4 width=238) (actual time=0.022..0.023 rows=0 loops=1)
+                                                              Sort Key: clustered.key, clustered.run
+                                                              Presorted Key: clustered.key
+                                                              Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                                                              Buffers: shared read=1
+                                                              ->  Subquery Scan on clustered  (cost=16.14..53.73 rows=4 width=238) (actual time=0.021..0.022 rows=0 loops=1)
+                                                                    Buffers: shared read=1
+                                                                    ->  WindowAgg  (cost=16.14..53.69 rows=4 width=238) (actual time=0.021..0.022 rows=0 loops=1)
+                                                                          Buffers: shared read=1
+                                                                          ->  Sort  (cost=3.63..3.64 rows=4 width=234) (actual time=0.020..0.021 rows=0 loops=1)
+                                                                                Sort Key: "*VALUES*".column1
+                                                                                Sort Method: quicksort  Memory: 25kB
+                                                                                Buffers: shared read=1
+                                                                                ->  Nested Loop  (cost=0.14..3.59 rows=4 width=234) (actual time=0.019..0.020 rows=0 loops=1)
+                                                                                      Buffers: shared read=1
+                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1  (cost=0.14..3.48 rows=2 width=218) (actual time=0.019..0.019 rows=0 loops=1)
+                                                                                            Index Cond: (geometry && '0103000020110F0000010000000500000066B801BA74083D41161C21A9B661574166B801BA74083D41FCB1F3EB9F64574100104CC519143D41FCB1F3EB9F64574100104CC519143D41161C21A9B661574166B801BA74083D41161C21A9B6615741'::geometry)
+                                                                                            Buffers: shared read=1
+                                                                                      ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=2 width=32) (never executed)
+                                                                                            Filter: column2
+                    SubPlan 1
+                      ->  Limit  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=3305)
+                            Buffers: shared hit=12647 read=20
+                            ->  Sort  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=3305)
+                                  Sort Key: osm_routes_1.piste_type
+                                  Sort Method: quicksort  Memory: 25kB
+                                  Buffers: shared hit=12647 read=20
+                                  ->  Nested Loop  (cost=0.70..8.41 rows=1 width=1) (actual time=0.001..0.001 rows=0 loops=3305)
+                                        Buffers: shared hit=12647 read=20
+                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1  (cost=0.42..3.38 rows=2 width=8) (actual time=0.001..0.001 rows=0 loops=3305)
+                                              Index Cond: ((type = 1) AND (member = (- osm_roads.osm_id)))
+                                              Buffers: shared hit=10463 read=2
+                                        ->  Index Scan using osm_routes_pkey on osm_routes osm_routes_1  (cost=0.28..2.51 rows=1 width=9) (actual time=0.001..0.001 rows=0 loops=734)
+                                              Index Cond: (osm_id = osm_route_members_1.osm_id)
+                                              Filter: (((type)::text = ANY ('{piste,ski}'::text[])) AND ((piste_type)::text <> ''::text))
+                                              Rows Removed by Filter: 1
+                                              Buffers: shared hit=2184 read=18
+                    SubPlan 3
+                      ->  Index Scan using osm_landcovers_type on osm_landcovers  (cost=0.42..80.03 rows=71 width=8) (actual time=0.021..0.324 rows=164 loops=1)
+                            Index Cond: ((type)::text = 'pier'::text)
+                            Buffers: shared hit=88 read=3
+              ->  Subquery Scan on "*SELECT* 2"  (cost=555.09..555.12 rows=2 width=462) (actual time=26.126..26.128 rows=0 loops=1)
+                    Buffers: shared hit=6120 read=105
+                    ->  Unique  (cost=555.09..555.10 rows=2 width=439) (actual time=26.126..26.127 rows=0 loops=1)
+                          Buffers: shared hit=6120 read=105
+                          ->  Sort  (cost=555.09..555.10 rows=2 width=439) (actual time=26.126..26.127 rows=0 loops=1)
+                                Sort Key: osm_route_members.member, osm_routes.piste_type
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=6120 read=105
+                                ->  Nested Loop Anti Join  (cost=11.92..555.08 rows=2 width=439) (actual time=26.124..26.125 rows=0 loops=1)
+                                      Buffers: shared hit=6120 read=105
+                                      ->  Nested Loop  (cost=11.49..549.84 rows=4 width=254) (actual time=26.124..26.125 rows=0 loops=1)
+                                            Buffers: shared hit=6120 read=105
+                                            ->  Index Scan using idx_type on osm_routes  (cost=0.28..81.03 rows=38 width=9) (actual time=0.019..0.127 rows=439 loops=1)
+                                                  Index Cond: ((type)::text = ANY ('{piste,ski}'::text[]))
+                                                  Filter: ((piste_type)::text <> ''::text)
+                                                  Rows Removed by Filter: 36
+                                                  Buffers: shared hit=67
+                                            ->  Bitmap Heap Scan on osm_route_members  (cost=11.21..12.33 rows=1 width=261) (actual time=0.059..0.059 rows=0 loops=439)
+                                                  Recheck Cond: ((osm_id = osm_routes.osm_id) AND (geometry && '0103000020110F000001000000050000004E59D361E7083D4150841553D36157414E59D361E7083D41C249FF4183645741186F7A1DA7133D41C249FF4183645741186F7A1DA7133D4150841553D36157414E59D361E7083D4150841553D3615741'::geometry))
+                                                  Filter: (type = 1)
+                                                  Buffers: shared hit=6053 read=105
+                                                  ->  BitmapAnd  (cost=11.21..11.21 rows=1 width=0) (actual time=0.058..0.058 rows=0 loops=439)
+                                                        Buffers: shared hit=6053 read=105
+                                                        ->  Bitmap Index Scan on osm_route_members_pkey  (cost=0.00..1.76 rows=36 width=0) (actual time=0.002..0.002 rows=10 loops=439)
+                                                              Index Cond: (osm_id = osm_routes.osm_id)
+                                                              Buffers: shared hit=1224 read=105
+                                                        ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..9.07 rows=585 width=0) (actual time=0.056..0.056 rows=892 loops=439)
+                                                              Index Cond: (geometry && '0103000020110F000001000000050000004E59D361E7083D4150841553D36157414E59D361E7083D41C249FF4183645741186F7A1DA7133D41C249FF4183645741186F7A1DA7133D4150841553D36157414E59D361E7083D4150841553D3615741'::geometry)
+                                                              Buffers: shared hit=4829
+                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2  (cost=0.43..1.48 rows=1 width=8) (never executed)
+                                            Index Cond: (osm_id = (- osm_route_members.member))
+                                            Heap Fetches: 0
+Planning:
+  Buffers: shared hit=166
+Planning Time: 0.885 ms
+Execution Time: 43.706 ms
+
+== control z14 roads (8970/5685), patch
+Sort  (cost=41826.42..41834.84 rows=3368 width=284) (actual time=43.024..43.167 rows=3467 loops=1)
+  Sort Key: roads.z_order, (CASE WHEN (((roads.type)::text = 'rail'::text) AND ((roads.service)::text = ANY ('{"",main}'::text[]))) THEN 2 ELSE 1 END), roads.osm_id
+  Sort Method: quicksort  Memory: 664kB
+  Buffers: shared hit=19255
+  ->  Subquery Scan on roads  (cost=101.02..41629.10 rows=3368 width=284) (actual time=0.347..35.792 rows=3467 loops=1)
+        Buffers: shared hit=19255
+        ->  Append  (cost=101.02..41612.26 rows=3368 width=280) (actual time=0.346..35.404 rows=3467 loops=1)
+              Buffers: shared hit=19255
+              ->  Hash Left Join  (cost=101.02..41114.49 rows=3366 width=261) (actual time=0.346..9.251 rows=3467 loops=1)
+                    Hash Cond: ((osm_roads.osm_id = trail_runs.osm_id) AND ((osm_roads.type)::text = (trail_runs.type)::text))
+                    Buffers: shared hit=13029
+                    ->  Bitmap Heap Scan on osm_roads  (cost=46.26..3600.59 rows=3366 width=233) (actual time=0.314..1.360 rows=3467 loops=1)
+                          Recheck Cond: (geometry && '0103000020110F000001000000050000004E59D361E7083D4150841553D36157414E59D361E7083D41C249FF4183645741186F7A1DA7133D41C249FF4183645741186F7A1DA7133D4150841553D36157414E59D361E7083D4150841553D3615741'::geometry)
+                          Filter: (((type)::text <> 'footway'::text) OR (COALESCE((tags -> 'footway'::text), ''::text) <> ALL ('{sidewalk,crossing,traffic_island}'::text[])))
+                          Rows Removed by Filter: 710
+                          Heap Blocks: exact=227
+                          Buffers: shared hit=263
+                          ->  Bitmap Index Scan on osm_roads_geom  (cost=0.00..45.42 rows=3378 width=0) (actual time=0.298..0.298 rows=4177 loops=1)
+                                Index Cond: (geometry && '0103000020110F000001000000050000004E59D361E7083D4150841553D36157414E59D361E7083D41C249FF4183645741186F7A1DA7133D41C249FF4183645741186F7A1DA7133D4150841553D36157414E59D361E7083D4150841553D3615741'::geometry)
+                                Buffers: shared hit=36
+                    ->  Hash  (cost=54.70..54.70 rows=4 width=47) (actual time=0.012..0.016 rows=0 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                          Buffers: shared hit=1
+                          ->  Subquery Scan on trail_runs  (cost=54.57..54.70 rows=4 width=47) (actual time=0.012..0.016 rows=0 loops=1)
+                                Buffers: shared hit=1
+                                ->  GroupAggregate  (cost=54.57..54.66 rows=4 width=47) (actual time=0.012..0.015 rows=0 loops=1)
+                                      Group Key: runs.osm_id, runs.type
+                                      Buffers: shared hit=1
+                                      ->  Sort  (cost=54.57..54.58 rows=4 width=48) (actual time=0.012..0.015 rows=0 loops=1)
+                                            Sort Key: runs.osm_id, runs.type
+                                            Sort Method: quicksort  Memory: 25kB
+                                            Buffers: shared hit=1
+                                            ->  Subquery Scan on runs  (cost=25.55..54.53 rows=4 width=48) (actual time=0.011..0.014 rows=0 loops=1)
+                                                  Buffers: shared hit=1
+                                                  ->  WindowAgg  (cost=25.55..54.49 rows=4 width=84) (actual time=0.011..0.013 rows=0 loops=1)
+                                                        Buffers: shared hit=1
+                                                        ->  Incremental Sort  (cost=25.55..53.91 rows=4 width=236) (actual time=0.010..0.012 rows=0 loops=1)
+                                                              Sort Key: clustered.key, clustered.run
+                                                              Presorted Key: clustered.key
+                                                              Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                                                              Buffers: shared hit=1
+                                                              ->  Subquery Scan on clustered  (cost=16.15..53.73 rows=4 width=236) (actual time=0.009..0.011 rows=0 loops=1)
+                                                                    Buffers: shared hit=1
+                                                                    ->  WindowAgg  (cost=16.15..53.69 rows=4 width=236) (actual time=0.009..0.010 rows=0 loops=1)
+                                                                          Buffers: shared hit=1
+                                                                          ->  Sort  (cost=3.63..3.64 rows=4 width=232) (actual time=0.008..0.009 rows=0 loops=1)
+                                                                                Sort Key: "*VALUES*".column1
+                                                                                Sort Method: quicksort  Memory: 25kB
+                                                                                Buffers: shared hit=1
+                                                                                ->  Nested Loop  (cost=0.14..3.59 rows=4 width=232) (actual time=0.007..0.008 rows=0 loops=1)
+                                                                                      Buffers: shared hit=1
+                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1  (cost=0.14..3.48 rows=2 width=216) (actual time=0.007..0.007 rows=0 loops=1)
+                                                                                            Index Cond: (geometry && '0103000020110F0000010000000500000066B801BA74083D41161C21A9B661574166B801BA74083D41FCB1F3EB9F64574100104CC519143D41FCB1F3EB9F64574100104CC519143D41161C21A9B661574166B801BA74083D41161C21A9B6615741'::geometry)
+                                                                                            Buffers: shared hit=1
+                                                                                      ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=2 width=32) (never executed)
+                                                                                            Filter: column2
+                    SubPlan 1
+                      ->  Limit  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=3305)
+                            Buffers: shared hit=12676
+                            ->  Sort  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=3305)
+                                  Sort Key: osm_routes_1.piste_type
+                                  Sort Method: quicksort  Memory: 25kB
+                                  Buffers: shared hit=12676
+                                  ->  Nested Loop  (cost=0.70..8.41 rows=1 width=1) (actual time=0.001..0.001 rows=0 loops=3305)
+                                        Buffers: shared hit=12676
+                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1  (cost=0.42..3.38 rows=2 width=8) (actual time=0.001..0.001 rows=0 loops=3305)
+                                              Index Cond: ((type = 1) AND (member = (- osm_roads.osm_id)))
+                                              Buffers: shared hit=10474
+                                        ->  Index Scan using osm_routes_pkey on osm_routes osm_routes_1  (cost=0.28..2.51 rows=1 width=9) (actual time=0.001..0.001 rows=0 loops=734)
+                                              Index Cond: (osm_id = osm_route_members_1.osm_id)
+                                              Filter: (((type)::text = ANY ('{piste,ski}'::text[])) AND ((piste_type)::text <> ''::text))
+                                              Rows Removed by Filter: 1
+                                              Buffers: shared hit=2202
+                    SubPlan 3
+                      ->  Index Scan using osm_landcovers_type on osm_landcovers  (cost=0.42..206.79 rows=186 width=8) (actual time=0.019..0.348 rows=164 loops=1)
+                            Index Cond: ((type)::text = 'pier'::text)
+                            Buffers: shared hit=89
+              ->  Subquery Scan on "*SELECT* 2"  (cost=480.89..480.92 rows=2 width=469) (actual time=25.920..25.921 rows=0 loops=1)
+                    Buffers: shared hit=6226
+                    ->  Unique  (cost=480.89..480.90 rows=2 width=446) (actual time=25.920..25.921 rows=0 loops=1)
+                          Buffers: shared hit=6226
+                          ->  Sort  (cost=480.89..480.90 rows=2 width=446) (actual time=25.919..25.920 rows=0 loops=1)
+                                Sort Key: osm_route_members.member, osm_routes.piste_type
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=6226
+                                ->  Nested Loop Anti Join  (cost=10.03..480.88 rows=2 width=446) (actual time=25.918..25.919 rows=0 loops=1)
+                                      Buffers: shared hit=6226
+                                      ->  Nested Loop  (cost=9.60..477.10 rows=3 width=261) (actual time=25.917..25.918 rows=0 loops=1)
+                                            Buffers: shared hit=6226
+                                            ->  Index Scan using idx_type on osm_routes  (cost=0.28..80.04 rows=38 width=9) (actual time=0.011..0.135 rows=439 loops=1)
+                                                  Index Cond: ((type)::text = ANY ('{piste,ski}'::text[]))
+                                                  Filter: ((piste_type)::text <> ''::text)
+                                                  Rows Removed by Filter: 36
+                                                  Buffers: shared hit=68
+                                            ->  Bitmap Heap Scan on osm_route_members  (cost=9.32..10.44 rows=1 width=268) (actual time=0.058..0.058 rows=0 loops=439)
+                                                  Recheck Cond: ((osm_id = osm_routes.osm_id) AND (geometry && '0103000020110F000001000000050000004E59D361E7083D4150841553D36157414E59D361E7083D41C249FF4183645741186F7A1DA7133D41C249FF4183645741186F7A1DA7133D4150841553D36157414E59D361E7083D4150841553D3615741'::geometry))
+                                                  Filter: (type = 1)
+                                                  Buffers: shared hit=6158
+                                                  ->  BitmapAnd  (cost=9.32..9.32 rows=1 width=0) (actual time=0.058..0.058 rows=0 loops=439)
+                                                        Buffers: shared hit=6158
+                                                        ->  Bitmap Index Scan on osm_route_members_pkey  (cost=0.00..1.77 rows=37 width=0) (actual time=0.002..0.002 rows=10 loops=439)
+                                                              Index Cond: (osm_id = osm_routes.osm_id)
+                                                              Buffers: shared hit=1329
+                                                        ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..7.20 rows=482 width=0) (actual time=0.056..0.056 rows=892 loops=439)
+                                                              Index Cond: (geometry && '0103000020110F000001000000050000004E59D361E7083D4150841553D36157414E59D361E7083D41C249FF4183645741186F7A1DA7133D41C249FF4183645741186F7A1DA7133D4150841553D36157414E59D361E7083D4150841553D3615741'::geometry)
+                                                              Buffers: shared hit=4829
+                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2  (cost=0.43..1.49 rows=1 width=8) (never executed)
+                                            Index Cond: (osm_id = (- osm_route_members.member))
+                                            Heap Fetches: 0
+Planning:
+  Buffers: shared hit=166
+Planning Time: 0.945 ms
+Execution Time: 43.543 ms
+
+== control z15 labels (18026/11268), upstream
+HashAggregate  (cost=7825.84..11519.41 rows=276 width=284) (actual time=16.027..17.696 rows=149 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 1101kB
+  Buffers: shared hit=184 read=24
+  ->  Subquery Scan on aaa  (cost=3948.77..7141.50 rows=2765 width=284) (actual time=7.140..14.441 rows=1317 loops=1)
+        Buffers: shared hit=184 read=24
+        ->  HashAggregate  (cost=3948.77..6775.14 rows=2765 width=168) (actual time=7.137..13.280 rows=1317 loops=1)
+              Group Key: osm_route_members.member
+              Batches: 1  Memory Usage: 2161kB
+              Buffers: shared hit=184 read=24
+              ->  Hash Join  (cost=242.88..2752.91 rows=2765 width=293) (actual time=1.400..2.235 rows=2873 loops=1)
+                    Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                    Buffers: shared hit=184 read=24
+                    ->  Bitmap Heap Scan on osm_route_members  (cost=38.98..2510.62 rows=2865 width=261) (actual time=0.289..0.636 rows=2873 loops=1)
+                          Recheck Cond: (geometry && '0103000020110F000001000000050000007478E0AA217E3E41EB9F229D6FD357417478E0AA217E3E41BC73EC54BDE75741B8C7078A58CF3E41BC73EC54BDE75741B8C7078A58CF3E41EB9F229D6FD357417478E0AA217E3E41EB9F229D6FD35741'::geometry)
+                          Heap Blocks: exact=114
+                          Buffers: shared hit=115 read=24
+                          ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..38.27 rows=2865 width=0) (actual time=0.281..0.281 rows=2873 loops=1)
+                                Index Cond: (geometry && '0103000020110F000001000000050000007478E0AA217E3E41EB9F229D6FD357417478E0AA217E3E41BC73EC54BDE75741B8C7078A58CF3E41BC73EC54BDE75741B8C7078A58CF3E41EB9F229D6FD357417478E0AA217E3E41EB9F229D6FD35741'::geometry)
+                                Buffers: shared hit=1 read=24
+                    ->  Hash  (cost=137.65..137.65 rows=5300 width=48) (actual time=1.108..1.108 rows=5300 loops=1)
+                          Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                          Buffers: shared hit=69
+                          ->  Seq Scan on osm_routes  (cost=0.00..137.65 rows=5300 width=48) (actual time=0.005..0.547 rows=5300 loops=1)
+                                Filter: ((state)::text <> 'proposed'::text)
+                                Rows Removed by Filter: 192
+                                Buffers: shared hit=69
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=2 loops=1317)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=2 loops=1317)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=1317)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1317)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1317)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=1317)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.332 ms
+Execution Time: 17.770 ms
+
+== control z15 labels (18026/11268), patch
+HashAggregate  (cost=7581.66..11154.79 rows=267 width=284) (actual time=16.001..17.689 rows=149 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 1101kB
+  Buffers: shared hit=208
+  ->  Subquery Scan on aaa  (cost=3837.81..6920.84 rows=2670 width=284) (actual time=7.133..14.481 rows=1317 loops=1)
+        Buffers: shared hit=208
+        ->  HashAggregate  (cost=3837.81..6567.06 rows=2670 width=168) (actual time=7.130..13.284 rows=1317 loops=1)
+              Group Key: osm_route_members.member
+              Batches: 1  Memory Usage: 2161kB
+              Buffers: shared hit=208
+              ->  Hash Join  (cost=241.12..2683.03 rows=2670 width=300) (actual time=1.349..2.280 rows=2873 loops=1)
+                    Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                    Buffers: shared hit=208
+                    ->  Bitmap Heap Scan on osm_route_members  (cost=38.22..2443.05 rows=2767 width=268) (actual time=0.228..0.671 rows=2873 loops=1)
+                          Recheck Cond: (geometry && '0103000020110F000001000000050000007478E0AA217E3E41EB9F229D6FD357417478E0AA217E3E41BC73EC54BDE75741B8C7078A58CF3E41BC73EC54BDE75741B8C7078A58CF3E41EB9F229D6FD357417478E0AA217E3E41EB9F229D6FD35741'::geometry)
+                          Heap Blocks: exact=115
+                          Buffers: shared hit=140
+                          ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..37.53 rows=2767 width=0) (actual time=0.219..0.219 rows=2873 loops=1)
+                                Index Cond: (geometry && '0103000020110F000001000000050000007478E0AA217E3E41EB9F229D6FD357417478E0AA217E3E41BC73EC54BDE75741B8C7078A58CF3E41BC73EC54BDE75741B8C7078A58CF3E41EB9F229D6FD357417478E0AA217E3E41EB9F229D6FD35741'::geometry)
+                                Buffers: shared hit=25
+                    ->  Hash  (cost=136.65..136.65 rows=5300 width=48) (actual time=1.119..1.119 rows=5300 loops=1)
+                          Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                          Buffers: shared hit=68
+                          ->  Seq Scan on osm_routes  (cost=0.00..136.65 rows=5300 width=48) (actual time=0.004..0.541 rows=5300 loops=1)
+                                Filter: ((state)::text <> 'proposed'::text)
+                                Rows Removed by Filter: 192
+                                Buffers: shared hit=68
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=2 loops=1317)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=2 loops=1317)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=1317)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1317)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=1317)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=1317)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.335 ms
+Execution Time: 17.766 ms
+
+== control z15 marking (18026/11268), upstream
+GroupAggregate  (cost=2392.03..5270.03 rows=200 width=284) (actual time=8.114..9.039 rows=69 loops=1)
+  Group Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+  Buffers: shared hit=131
+  ->  Sort  (cost=2392.03..2394.04 rows=806 width=284) (actual time=8.073..8.097 rows=505 loops=1)
+        Sort Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+        Sort Method: quicksort  Memory: 274kB
+        Buffers: shared hit=131
+        ->  Subquery Scan on aaa  (cost=1422.44..2353.12 rows=806 width=284) (actual time=4.039..7.063 rows=505 loops=1)
+              Buffers: shared hit=131
+              ->  HashAggregate  (cost=1422.44..2246.33 rows=806 width=168) (actual time=4.035..6.603 rows=505 loops=1)
+                    Group Key: osm_route_members.member
+                    Batches: 1  Memory Usage: 1065kB
+                    Buffers: shared hit=131
+                    ->  Hash Join  (cost=216.15..1073.84 rows=806 width=293) (actual time=1.186..1.531 rows=1351 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=131
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=12.25..858.75 rows=835 width=261) (actual time=0.089..0.201 rows=1351 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F000001000000050000008CB2489FCB9A3E4171AE3C1A9ADA57418CB2489FCB9A3E413665D2D792E05741A08D9F95AEB23E413665D2D792E05741A08D9F95AEB23E4171AE3C1A9ADA57418CB2489FCB9A3E4171AE3C1A9ADA5741'::geometry)
+                                Heap Blocks: exact=48
+                                Buffers: shared hit=62
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..12.04 rows=835 width=0) (actual time=0.084..0.084 rows=1351 loops=1)
+                                      Index Cond: (geometry && '0103000020110F000001000000050000008CB2489FCB9A3E4171AE3C1A9ADA57418CB2489FCB9A3E413665D2D792E05741A08D9F95AEB23E413665D2D792E05741A08D9F95AEB23E4171AE3C1A9ADA57418CB2489FCB9A3E4171AE3C1A9ADA5741'::geometry)
+                                      Buffers: shared hit=14
+                          ->  Hash  (cost=137.65..137.65 rows=5300 width=48) (actual time=1.094..1.094 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=69
+                                ->  Seq Scan on osm_routes  (cost=0.00..137.65 rows=5300 width=48) (actual time=0.004..0.534 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=69
+                    SubPlan 1
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=3 loops=505)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=3 loops=505)
+                                  Group Key: itm.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.001 rows=3 loops=505)
+                    SubPlan 2
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=505)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=505)
+                                  Group Key: itm_1.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=3 loops=505)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.362 ms
+Execution Time: 9.098 ms
+
+== control z15 marking (18026/11268), patch
+GroupAggregate  (cost=2260.62..5126.37 rows=200 width=284) (actual time=8.119..9.045 rows=69 loops=1)
+  Group Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+  Buffers: shared hit=129
+  ->  Sort  (cost=2260.62..2262.52 rows=757 width=284) (actual time=8.072..8.095 rows=505 loops=1)
+        Sort Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+        Sort Method: quicksort  Memory: 274kB
+        Buffers: shared hit=129
+        ->  Subquery Scan on aaa  (cost=1350.32..2224.42 rows=757 width=284) (actual time=4.007..7.061 rows=505 loops=1)
+              Buffers: shared hit=129
+              ->  HashAggregate  (cost=1350.32..2124.12 rows=757 width=168) (actual time=4.004..6.596 rows=505 loops=1)
+                    Group Key: osm_route_members.member
+                    Batches: 1  Memory Usage: 1065kB
+                    Buffers: shared hit=129
+                    ->  Hash Join  (cost=214.76..1022.92 rows=757 width=300) (actual time=1.201..1.557 rows=1351 loops=1)
+                          Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                          Buffers: shared hit=129
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=11.86..809.51 rows=784 width=268) (actual time=0.092..0.209 rows=1351 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F000001000000050000008CB2489FCB9A3E4171AE3C1A9ADA57418CB2489FCB9A3E413665D2D792E05741A08D9F95AEB23E413665D2D792E05741A08D9F95AEB23E4171AE3C1A9ADA57418CB2489FCB9A3E4171AE3C1A9ADA5741'::geometry)
+                                Heap Blocks: exact=47
+                                Buffers: shared hit=61
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..11.66 rows=784 width=0) (actual time=0.087..0.087 rows=1351 loops=1)
+                                      Index Cond: (geometry && '0103000020110F000001000000050000008CB2489FCB9A3E4171AE3C1A9ADA57418CB2489FCB9A3E413665D2D792E05741A08D9F95AEB23E413665D2D792E05741A08D9F95AEB23E4171AE3C1A9ADA57418CB2489FCB9A3E4171AE3C1A9ADA5741'::geometry)
+                                      Buffers: shared hit=14
+                          ->  Hash  (cost=136.65..136.65 rows=5300 width=48) (actual time=1.105..1.105 rows=5300 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                                Buffers: shared hit=68
+                                ->  Seq Scan on osm_routes  (cost=0.00..136.65 rows=5300 width=48) (actual time=0.004..0.545 rows=5300 loops=1)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 192
+                                      Buffers: shared hit=68
+                    SubPlan 1
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=3 loops=505)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=3 loops=505)
+                                  Group Key: itm.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.001 rows=3 loops=505)
+                    SubPlan 2
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=505)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=505)
+                                  Group Key: itm_1.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.001 rows=3 loops=505)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.372 ms
+Execution Time: 9.105 ms
+
+== control z15 roads (18026/11268), upstream
+Sort  (cost=4349.33..4350.18 rows=339 width=284) (actual time=2.451..2.469 rows=384 loops=1)
+  Sort Key: roads.z_order, (CASE WHEN (((roads.type)::text = 'rail'::text) AND ((roads.service)::text = ANY ('{"",main}'::text[]))) THEN 2 ELSE 1 END), roads.osm_id
+  Sort Method: quicksort  Memory: 108kB
+  Buffers: shared hit=2480 read=15
+  ->  Subquery Scan on roads  (cost=28.26..4335.09 rows=339 width=284) (actual time=0.132..1.795 rows=384 loops=1)
+        Buffers: shared hit=2480 read=15
+        ->  Append  (cost=28.26..4333.39 rows=339 width=280) (actual time=0.131..1.749 rows=384 loops=1)
+              Buffers: shared hit=2480 read=15
+              ->  Hash Left Join  (cost=28.26..4172.34 rows=338 width=263) (actual time=0.131..1.493 rows=384 loops=1)
+                    Hash Cond: ((osm_roads.osm_id = trail_runs.osm_id) AND ((osm_roads.type)::text = (trail_runs.type)::text))
+                    Buffers: shared hit=2317 read=15
+                    ->  Index Scan using osm_roads_geom on osm_roads  (cost=0.29..383.18 rows=338 width=235) (actual time=0.089..0.357 rows=384 loops=1)
+                          Index Cond: (geometry && '0103000020110F00000100000005000000A45A8A2B0DA43E4177184D7DEADC5741A45A8A2B0DA43E4130FBC17442DE574188E55D096DA93E4130FBC17442DE574188E55D096DA93E4177184D7DEADC5741A45A8A2B0DA43E4177184D7DEADC5741'::geometry)
+                          Filter: (((type)::text <> 'footway'::text) OR (COALESCE((tags -> 'footway'::text), ''::text) <> ALL ('{sidewalk,crossing,traffic_island}'::text[])))
+                          Rows Removed by Filter: 12
+                          Buffers: shared hit=228 read=11
+                    ->  Hash  (cost=27.95..27.95 rows=2 width=47) (actual time=0.018..0.019 rows=0 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                          Buffers: shared hit=1 read=1
+                          ->  Subquery Scan on trail_runs  (cost=27.88..27.95 rows=2 width=47) (actual time=0.017..0.019 rows=0 loops=1)
+                                Buffers: shared hit=1 read=1
+                                ->  GroupAggregate  (cost=27.88..27.93 rows=2 width=47) (actual time=0.017..0.018 rows=0 loops=1)
+                                      Group Key: runs.osm_id, runs.type
+                                      Buffers: shared hit=1 read=1
+                                      ->  Sort  (cost=27.88..27.89 rows=2 width=48) (actual time=0.017..0.018 rows=0 loops=1)
+                                            Sort Key: runs.osm_id, runs.type
+                                            Sort Method: quicksort  Memory: 25kB
+                                            Buffers: shared hit=1 read=1
+                                            ->  Subquery Scan on runs  (cost=14.96..27.87 rows=2 width=48) (actual time=0.016..0.017 rows=0 loops=1)
+                                                  Buffers: shared hit=1 read=1
+                                                  ->  WindowAgg  (cost=14.96..27.85 rows=2 width=84) (actual time=0.016..0.016 rows=0 loops=1)
+                                                        Buffers: shared hit=1 read=1
+                                                        ->  Incremental Sort  (cost=14.96..27.56 rows=2 width=238) (actual time=0.015..0.016 rows=0 loops=1)
+                                                              Sort Key: clustered.key, clustered.run
+                                                              Presorted Key: clustered.key
+                                                              Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                                                              Buffers: shared hit=1 read=1
+                                                              ->  Subquery Scan on clustered  (cost=2.42..27.47 rows=2 width=238) (actual time=0.014..0.014 rows=0 loops=1)
+                                                                    Buffers: shared hit=1 read=1
+                                                                    ->  WindowAgg  (cost=2.42..27.45 rows=2 width=238) (actual time=0.014..0.014 rows=0 loops=1)
+                                                                          Buffers: shared hit=1 read=1
+                                                                          ->  Sort  (cost=2.42..2.43 rows=2 width=234) (actual time=0.013..0.014 rows=0 loops=1)
+                                                                                Sort Key: "*VALUES*".column1
+                                                                                Sort Method: quicksort  Memory: 25kB
+                                                                                Buffers: shared hit=1 read=1
+                                                                                ->  Nested Loop  (cost=0.14..2.42 rows=2 width=234) (actual time=0.012..0.012 rows=0 loops=1)
+                                                                                      Buffers: shared hit=1 read=1
+                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1  (cost=0.14..2.36 rows=1 width=218) (actual time=0.012..0.012 rows=0 loops=1)
+                                                                                            Index Cond: (geometry && '0103000020110F00000100000005000000308AA1D7D3A33E415AE45228DCDC5741308AA1D7D3A33E414D2FBCC950DE5741FCB5465DA6A93E414D2FBCC950DE5741FCB5465DA6A93E415AE45228DCDC5741308AA1D7D3A33E415AE45228DCDC5741'::geometry)
+                                                                                            Buffers: shared hit=1 read=1
+                                                                                      ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=2 width=32) (never executed)
+                                                                                            Filter: column2
+                    SubPlan 1
+                      ->  Limit  (cost=8.42..8.43 rows=1 width=1) (actual time=0.003..0.003 rows=0 loops=383)
+                            Buffers: shared hit=2088 read=3
+                            ->  Sort  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=383)
+                                  Sort Key: osm_routes_1.piste_type
+                                  Sort Method: quicksort  Memory: 25kB
+                                  Buffers: shared hit=2088 read=3
+                                  ->  Nested Loop  (cost=0.70..8.41 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=383)
+                                        Buffers: shared hit=2088 read=3
+                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1  (cost=0.42..3.38 rows=2 width=8) (actual time=0.001..0.001 rows=1 loops=383)
+                                              Index Cond: ((type = 1) AND (member = (- osm_roads.osm_id)))
+                                              Buffers: shared hit=1266
+                                        ->  Index Scan using osm_routes_pkey on osm_routes osm_routes_1  (cost=0.28..2.51 rows=1 width=9) (actual time=0.001..0.001 rows=0 loops=275)
+                                              Index Cond: (osm_id = osm_route_members_1.osm_id)
+                                              Filter: (((type)::text = ANY ('{piste,ski}'::text[])) AND ((piste_type)::text <> ''::text))
+                                              Rows Removed by Filter: 1
+                                              Buffers: shared hit=822 read=3
+                    SubPlan 3
+                      ->  Index Scan using osm_landcovers_type on osm_landcovers  (cost=0.42..80.03 rows=71 width=8) (never executed)
+                            Index Cond: ((type)::text = 'pier'::text)
+              ->  Subquery Scan on "*SELECT* 2"  (cost=159.34..159.36 rows=1 width=462) (actual time=0.219..0.220 rows=0 loops=1)
+                    Buffers: shared hit=163
+                    ->  Unique  (cost=159.34..159.35 rows=1 width=439) (actual time=0.219..0.220 rows=0 loops=1)
+                          Buffers: shared hit=163
+                          ->  Sort  (cost=159.34..159.35 rows=1 width=439) (actual time=0.219..0.219 rows=0 loops=1)
+                                Sort Key: osm_route_members.member, osm_routes.piste_type
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=163
+                                ->  Nested Loop Anti Join  (cost=82.21..159.33 rows=1 width=439) (actual time=0.218..0.218 rows=0 loops=1)
+                                      Buffers: shared hit=163
+                                      ->  Hash Join  (cost=81.78..157.04 rows=1 width=254) (actual time=0.218..0.218 rows=0 loops=1)
+                                            Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                                            Buffers: shared hit=163
+                                            ->  Index Scan using osm_route_members_geom on osm_route_members  (cost=0.28..75.30 rows=59 width=261) (actual time=0.020..0.083 rows=276 loops=1)
+                                                  Index Cond: (geometry && '0103000020110F00000100000005000000A45A8A2B0DA43E4177184D7DEADC5741A45A8A2B0DA43E4130FBC17442DE574188E55D096DA93E4130FBC17442DE574188E55D096DA93E4177184D7DEADC5741A45A8A2B0DA43E4177184D7DEADC5741'::geometry)
+                                                  Filter: (type = 1)
+                                                  Buffers: shared hit=96
+                                            ->  Hash  (cost=81.03..81.03 rows=38 width=9) (actual time=0.119..0.119 rows=439 loops=1)
+                                                  Buckets: 1024  Batches: 1  Memory Usage: 30kB
+                                                  Buffers: shared hit=67
+                                                  ->  Index Scan using idx_type on osm_routes  (cost=0.28..81.03 rows=38 width=9) (actual time=0.008..0.085 rows=439 loops=1)
+                                                        Index Cond: ((type)::text = ANY ('{piste,ski}'::text[]))
+                                                        Filter: ((piste_type)::text <> ''::text)
+                                                        Rows Removed by Filter: 36
+                                                        Buffers: shared hit=67
+                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2  (cost=0.43..1.55 rows=1 width=8) (never executed)
+                                            Index Cond: (osm_id = (- osm_route_members.member))
+                                            Heap Fetches: 0
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.668 ms
+Execution Time: 2.558 ms
+
+== control z15 roads (18026/11268), patch
+Sort  (cost=4391.22..4392.08 rows=342 width=284) (actual time=2.390..2.408 rows=384 loops=1)
+  Sort Key: roads.z_order, (CASE WHEN (((roads.type)::text = 'rail'::text) AND ((roads.service)::text = ANY ('{"",main}'::text[]))) THEN 2 ELSE 1 END), roads.osm_id
+  Sort Method: quicksort  Memory: 108kB
+  Buffers: shared hit=2481
+  ->  Subquery Scan on roads  (cost=28.27..4376.83 rows=342 width=284) (actual time=0.091..1.756 rows=384 loops=1)
+        Buffers: shared hit=2481
+        ->  Append  (cost=28.27..4375.12 rows=342 width=280) (actual time=0.090..1.709 rows=384 loops=1)
+              Buffers: shared hit=2481
+              ->  Hash Left Join  (cost=28.27..4209.42 rows=341 width=261) (actual time=0.090..1.462 rows=384 loops=1)
+                    Hash Cond: ((osm_roads.osm_id = trail_runs.osm_id) AND ((osm_roads.type)::text = (trail_runs.type)::text))
+                    Buffers: shared hit=2318
+                    ->  Index Scan using osm_roads_geom on osm_roads  (cost=0.29..386.56 rows=341 width=233) (actual time=0.055..0.322 rows=384 loops=1)
+                          Index Cond: (geometry && '0103000020110F00000100000005000000A45A8A2B0DA43E4177184D7DEADC5741A45A8A2B0DA43E4130FBC17442DE574188E55D096DA93E4130FBC17442DE574188E55D096DA93E4177184D7DEADC5741A45A8A2B0DA43E4177184D7DEADC5741'::geometry)
+                          Filter: (((type)::text <> 'footway'::text) OR (COALESCE((tags -> 'footway'::text), ''::text) <> ALL ('{sidewalk,crossing,traffic_island}'::text[])))
+                          Rows Removed by Filter: 12
+                          Buffers: shared hit=226
+                    ->  Hash  (cost=27.95..27.95 rows=2 width=47) (actual time=0.015..0.016 rows=0 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                          Buffers: shared hit=2
+                          ->  Subquery Scan on trail_runs  (cost=27.89..27.95 rows=2 width=47) (actual time=0.015..0.016 rows=0 loops=1)
+                                Buffers: shared hit=2
+                                ->  GroupAggregate  (cost=27.89..27.93 rows=2 width=47) (actual time=0.015..0.016 rows=0 loops=1)
+                                      Group Key: runs.osm_id, runs.type
+                                      Buffers: shared hit=2
+                                      ->  Sort  (cost=27.89..27.89 rows=2 width=48) (actual time=0.014..0.015 rows=0 loops=1)
+                                            Sort Key: runs.osm_id, runs.type
+                                            Sort Method: quicksort  Memory: 25kB
+                                            Buffers: shared hit=2
+                                            ->  Subquery Scan on runs  (cost=14.96..27.88 rows=2 width=48) (actual time=0.013..0.014 rows=0 loops=1)
+                                                  Buffers: shared hit=2
+                                                  ->  WindowAgg  (cost=14.96..27.86 rows=2 width=84) (actual time=0.013..0.014 rows=0 loops=1)
+                                                        Buffers: shared hit=2
+                                                        ->  Incremental Sort  (cost=14.96..27.57 rows=2 width=236) (actual time=0.013..0.013 rows=0 loops=1)
+                                                              Sort Key: clustered.key, clustered.run
+                                                              Presorted Key: clustered.key
+                                                              Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                                                              Buffers: shared hit=2
+                                                              ->  Subquery Scan on clustered  (cost=2.43..27.48 rows=2 width=236) (actual time=0.012..0.012 rows=0 loops=1)
+                                                                    Buffers: shared hit=2
+                                                                    ->  WindowAgg  (cost=2.43..27.46 rows=2 width=236) (actual time=0.011..0.012 rows=0 loops=1)
+                                                                          Buffers: shared hit=2
+                                                                          ->  Sort  (cost=2.43..2.43 rows=2 width=232) (actual time=0.011..0.011 rows=0 loops=1)
+                                                                                Sort Key: "*VALUES*".column1
+                                                                                Sort Method: quicksort  Memory: 25kB
+                                                                                Buffers: shared hit=2
+                                                                                ->  Nested Loop  (cost=0.14..2.42 rows=2 width=232) (actual time=0.010..0.011 rows=0 loops=1)
+                                                                                      Buffers: shared hit=2
+                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1  (cost=0.14..2.36 rows=1 width=216) (actual time=0.010..0.010 rows=0 loops=1)
+                                                                                            Index Cond: (geometry && '0103000020110F00000100000005000000308AA1D7D3A33E415AE45228DCDC5741308AA1D7D3A33E414D2FBCC950DE5741FCB5465DA6A93E414D2FBCC950DE5741FCB5465DA6A93E415AE45228DCDC5741308AA1D7D3A33E415AE45228DCDC5741'::geometry)
+                                                                                            Buffers: shared hit=2
+                                                                                      ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=2 width=32) (never executed)
+                                                                                            Filter: column2
+                    SubPlan 1
+                      ->  Limit  (cost=8.42..8.43 rows=1 width=1) (actual time=0.003..0.003 rows=0 loops=383)
+                            Buffers: shared hit=2090
+                            ->  Sort  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=383)
+                                  Sort Key: osm_routes_1.piste_type
+                                  Sort Method: quicksort  Memory: 25kB
+                                  Buffers: shared hit=2090
+                                  ->  Nested Loop  (cost=0.70..8.41 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=383)
+                                        Buffers: shared hit=2090
+                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1  (cost=0.42..3.38 rows=2 width=8) (actual time=0.001..0.001 rows=1 loops=383)
+                                              Index Cond: ((type = 1) AND (member = (- osm_roads.osm_id)))
+                                              Buffers: shared hit=1265
+                                        ->  Index Scan using osm_routes_pkey on osm_routes osm_routes_1  (cost=0.28..2.51 rows=1 width=9) (actual time=0.001..0.001 rows=0 loops=275)
+                                              Index Cond: (osm_id = osm_route_members_1.osm_id)
+                                              Filter: (((type)::text = ANY ('{piste,ski}'::text[])) AND ((piste_type)::text <> ''::text))
+                                              Rows Removed by Filter: 1
+                                              Buffers: shared hit=825
+                    SubPlan 3
+                      ->  Index Scan using osm_landcovers_type on osm_landcovers  (cost=0.42..206.79 rows=186 width=8) (never executed)
+                            Index Cond: ((type)::text = 'pier'::text)
+              ->  Subquery Scan on "*SELECT* 2"  (cost=163.97..163.98 rows=1 width=469) (actual time=0.221..0.221 rows=0 loops=1)
+                    Buffers: shared hit=163
+                    ->  Unique  (cost=163.97..163.97 rows=1 width=446) (actual time=0.220..0.221 rows=0 loops=1)
+                          Buffers: shared hit=163
+                          ->  Sort  (cost=163.97..163.97 rows=1 width=446) (actual time=0.220..0.221 rows=0 loops=1)
+                                Sort Key: osm_route_members.member, osm_routes.piste_type
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=163
+                                ->  Nested Loop Anti Join  (cost=81.23..163.96 rows=1 width=446) (actual time=0.219..0.220 rows=0 loops=1)
+                                      Buffers: shared hit=163
+                                      ->  Hash Join  (cost=80.80..161.66 rows=1 width=261) (actual time=0.219..0.220 rows=0 loops=1)
+                                            Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                                            Buffers: shared hit=163
+                                            ->  Index Scan using osm_route_members_geom on osm_route_members  (cost=0.28..80.90 rows=63 width=268) (actual time=0.020..0.083 rows=276 loops=1)
+                                                  Index Cond: (geometry && '0103000020110F00000100000005000000A45A8A2B0DA43E4177184D7DEADC5741A45A8A2B0DA43E4130FBC17442DE574188E55D096DA93E4130FBC17442DE574188E55D096DA93E4177184D7DEADC5741A45A8A2B0DA43E4177184D7DEADC5741'::geometry)
+                                                  Filter: (type = 1)
+                                                  Buffers: shared hit=95
+                                            ->  Hash  (cost=80.04..80.04 rows=38 width=9) (actual time=0.119..0.119 rows=439 loops=1)
+                                                  Buckets: 1024  Batches: 1  Memory Usage: 30kB
+                                                  Buffers: shared hit=68
+                                                  ->  Index Scan using idx_type on osm_routes  (cost=0.28..80.04 rows=38 width=9) (actual time=0.008..0.086 rows=439 loops=1)
+                                                        Index Cond: ((type)::text = ANY ('{piste,ski}'::text[]))
+                                                        Filter: ((piste_type)::text <> ''::text)
+                                                        Rows Removed by Filter: 36
+                                                        Buffers: shared hit=68
+                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2  (cost=0.43..1.55 rows=1 width=8) (never executed)
+                                            Index Cond: (osm_id = (- osm_route_members.member))
+                                            Heap Fetches: 0
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.675 ms
+Execution Time: 2.504 ms
+
+== control z16 labels (35871/22736), upstream
+HashAggregate  (cost=5865.12..8568.38 rows=202 width=284) (actual time=9.149..10.284 rows=140 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 1121kB
+  Buffers: shared hit=192
+  ->  Subquery Scan on aaa  (cost=3039.70..5366.41 rows=2015 width=284) (actual time=4.003..8.313 rows=831 loops=1)
+        Buffers: shared hit=192
+        ->  HashAggregate  (cost=3039.70..5099.42 rows=2015 width=168) (actual time=4.000..7.601 rows=831 loops=1)
+              Group Key: osm_route_members.member
+              Batches: 1  Memory Usage: 1137kB
+              Buffers: shared hit=192
+              ->  Hash Join  (cost=232.46..2168.21 rows=2015 width=293) (actual time=1.280..1.822 rows=1417 loops=1)
+                    Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                    Buffers: shared hit=192
+                    ->  Bitmap Heap Scan on osm_route_members  (cost=28.56..1936.33 rows=2088 width=261) (actual time=0.156..0.410 rows=2060 loops=1)
+                          Recheck Cond: (geometry && '0103000020110F000001000000050000008DDD01D2E4E03C4167E343AB606157418DDD01D2E4E03C4150CD2887876B57412F85954180093D4150CD2887876B57412F85954180093D4167E343AB606157418DDD01D2E4E03C4167E343AB60615741'::geometry)
+                          Heap Blocks: exact=102
+                          Buffers: shared hit=123
+                          ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..28.04 rows=2088 width=0) (actual time=0.146..0.146 rows=2060 loops=1)
+                                Index Cond: (geometry && '0103000020110F000001000000050000008DDD01D2E4E03C4167E343AB606157418DDD01D2E4E03C4150CD2887876B57412F85954180093D4150CD2887876B57412F85954180093D4167E343AB606157418DDD01D2E4E03C4167E343AB60615741'::geometry)
+                                Buffers: shared hit=21
+                    ->  Hash  (cost=137.65..137.65 rows=5300 width=48) (actual time=1.121..1.121 rows=5300 loops=1)
+                          Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                          Buffers: shared hit=69
+                          ->  Seq Scan on osm_routes  (cost=0.00..137.65 rows=5300 width=48) (actual time=0.005..0.542 rows=5300 loops=1)
+                                Filter: ((state)::text <> 'proposed'::text)
+                                Rows Removed by Filter: 192
+                                Buffers: shared hit=69
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=831)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=831)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=831)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=831)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=831)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=831)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.336 ms
+Execution Time: 10.355 ms
+
+== control z16 labels (35871/22736), patch
+HashAggregate  (cost=6287.75..9205.14 rows=218 width=284) (actual time=9.213..10.355 rows=140 loops=1)
+  Group Key: idx(aaa.arr1, 0), idx(aaa.arr1, 1), idx(aaa.arr1, 2), idx(aaa.arr1, 3), idx(aaa.arr1, 4), idx(aaa.arr1, 5), idx(aaa.arr1, 6), idx(aaa.arr1, 7), idx(aaa.arr1, 8), idx(aaa.arr1, 10), idx(aaa.arr1, 11), idx(aaa.arr1, 12), idx(aaa.arr1, 13), idx(aaa.arr1, 14), idx(aaa.arr1, 15), idx(aaa.arr1, 16), idx(aaa.arr1, 17), idx(aaa.arr1, 18), idx(aaa.arr2, 20), idx(aaa.arr2, 21), idx(aaa.arr2, 22), idx(aaa.arr2, 23), idx(aaa.arr2, 24), idx(aaa.arr2, 25), idx(aaa.arr2, 26), idx(aaa.arr2, 27), idx(aaa.arr2, 28), idx(aaa.arr2, 30), idx(aaa.arr2, 31), idx(aaa.arr2, 32), idx(aaa.arr2, 33), idx(aaa.arr2, 34), idx(aaa.arr2, 35), idx(aaa.arr2, 36), idx(aaa.arr2, 37), idx(aaa.arr2, 38), idx(aaa.arr1, 40), idx(aaa.arr1, 41), idx(aaa.arr1, 42), idx(aaa.arr1, 43), idx(aaa.arr1, 44), idx(aaa.arr1, 45), idx(aaa.arr1, 46), idx(aaa.arr1, 47), idx(aaa.arr1, 48), icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[])), icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[])), aaa.refs1, aaa.refs2
+  Batches: 1  Memory Usage: 1121kB
+  Buffers: shared hit=195
+  ->  Subquery Scan on aaa  (cost=3237.98..5749.44 rows=2175 width=284) (actual time=4.023..8.378 rows=831 loops=1)
+        Buffers: shared hit=195
+        ->  HashAggregate  (cost=3237.98..5461.25 rows=2175 width=168) (actual time=4.019..7.619 rows=831 loops=1)
+              Group Key: osm_route_members.member
+              Batches: 1  Memory Usage: 1137kB
+              Buffers: shared hit=195
+              ->  Hash Join  (cost=233.85..2297.30 rows=2175 width=300) (actual time=1.284..1.832 rows=1417 loops=1)
+                    Hash Cond: (osm_route_members.osm_id = osm_routes.osm_id)
+                    Buffers: shared hit=195
+                    ->  Bitmap Heap Scan on osm_route_members  (cost=30.95..2064.19 rows=2254 width=268) (actual time=0.158..0.411 rows=2060 loops=1)
+                          Recheck Cond: (geometry && '0103000020110F000001000000050000008DDD01D2E4E03C4167E343AB606157418DDD01D2E4E03C4150CD2887876B57412F85954180093D4150CD2887876B57412F85954180093D4167E343AB606157418DDD01D2E4E03C4167E343AB60615741'::geometry)
+                          Heap Blocks: exact=106
+                          Buffers: shared hit=127
+                          ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..30.39 rows=2254 width=0) (actual time=0.149..0.149 rows=2060 loops=1)
+                                Index Cond: (geometry && '0103000020110F000001000000050000008DDD01D2E4E03C4167E343AB606157418DDD01D2E4E03C4150CD2887876B57412F85954180093D4150CD2887876B57412F85954180093D4167E343AB606157418DDD01D2E4E03C4167E343AB60615741'::geometry)
+                                Buffers: shared hit=21
+                    ->  Hash  (cost=136.65..136.65 rows=5300 width=48) (actual time=1.123..1.123 rows=5300 loops=1)
+                          Buckets: 8192  Batches: 1  Memory Usage: 513kB
+                          Buffers: shared hit=68
+                          ->  Seq Scan on osm_routes  (cost=0.00..136.65 rows=5300 width=48) (actual time=0.004..0.544 rows=5300 loops=1)
+                                Filter: ((state)::text <> 'proposed'::text)
+                                Rows Removed by Filter: 192
+                                Buffers: shared hit=68
+              SubPlan 1
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=1 loops=831)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=831)
+                            Group Key: itm.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=831)
+              SubPlan 2
+                ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=831)
+                      Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                      Sort Method: quicksort  Memory: 25kB
+                      ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=831)
+                            Group Key: itm_1.itm
+                            Batches: 1  Memory Usage: 24kB
+                            ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=831)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.338 ms
+Execution Time: 10.428 ms
+
+== control z16 marking (35871/22736), upstream
+GroupAggregate  (cost=947.11..3690.86 rows=200 width=284) (actual time=1.314..1.509 rows=11 loops=1)
+  Group Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+  Buffers: shared hit=87 read=4
+  ->  Sort  (cost=947.11..947.79 rows=269 width=284) (actual time=1.292..1.298 rows=110 loops=1)
+        Sort Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+        Sort Method: quicksort  Memory: 66kB
+        Buffers: shared hit=87 read=4
+        ->  Subquery Scan on aaa  (cost=625.64..936.26 rows=269 width=284) (actual time=0.572..1.126 rows=110 loops=1)
+              Buffers: shared hit=87 read=4
+              ->  HashAggregate  (cost=625.64..900.61 rows=269 width=168) (actual time=0.569..1.026 rows=110 loops=1)
+                    Group Key: osm_route_members.member
+                    Batches: 1  Memory Usage: 157kB
+                    Buffers: shared hit=87 read=4
+                    ->  Nested Loop  (cost=4.93..509.30 rows=269 width=293) (actual time=0.062..0.284 rows=185 loops=1)
+                          Buffers: shared hit=87 read=4
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=4.64..303.87 rows=279 width=261) (actual time=0.055..0.096 rows=329 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F0000010000000500000099FA35CC39EF3C41AAEAD0E9F564574199FA35CC39EF3C410DC69B48F2675741236861472BFB3C410DC69B48F2675741236861472BFB3C41AAEAD0E9F564574199FA35CC39EF3C41AAEAD0E9F5645741'::geometry)
+                                Heap Blocks: exact=37
+                                Buffers: shared hit=46
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..4.57 rows=279 width=0) (actual time=0.050..0.050 rows=329 loops=1)
+                                      Index Cond: (geometry && '0103000020110F0000010000000500000099FA35CC39EF3C41AAEAD0E9F564574199FA35CC39EF3C410DC69B48F2675741236861472BFB3C410DC69B48F2675741236861472BFB3C41AAEAD0E9F564574199FA35CC39EF3C41AAEAD0E9F5645741'::geometry)
+                                      Buffers: shared hit=9
+                          ->  Memoize  (cost=0.29..0.74 rows=1 width=48) (actual time=0.000..0.000 rows=1 loops=329)
+                                Cache Key: osm_route_members.osm_id
+                                Cache Mode: logical
+                                Hits: 314  Misses: 15  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                                Buffers: shared hit=41 read=4
+                                ->  Index Scan using osm_routes_pkey on osm_routes  (cost=0.28..0.73 rows=1 width=48) (actual time=0.006..0.006 rows=1 loops=15)
+                                      Index Cond: (osm_id = osm_route_members.osm_id)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 0
+                                      Buffers: shared hit=41 read=4
+                    SubPlan 1
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=2 loops=110)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=2 loops=110)
+                                  Group Key: itm.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=110)
+                    SubPlan 2
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=110)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=110)
+                                  Group Key: itm_1.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=110)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.365 ms
+Execution Time: 1.566 ms
+
+== control z16 marking (35871/22736), patch
+GroupAggregate  (cost=999.41..3747.66 rows=200 width=284) (actual time=1.263..1.455 rows=11 loops=1)
+  Group Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+  Buffers: shared hit=89
+  ->  Sort  (cost=999.41..1000.12 rows=287 width=284) (actual time=1.240..1.246 rows=110 loops=1)
+        Sort Key: (idx(aaa.arr1, 0)), (idx(aaa.arr1, 1)), (idx(aaa.arr1, 2)), (idx(aaa.arr1, 3)), (idx(aaa.arr1, 4)), (idx(aaa.arr1, 5)), (idx(aaa.arr1, 6)), (idx(aaa.arr1, 7)), (idx(aaa.arr1, 8)), (idx(aaa.arr1, 10)), (idx(aaa.arr1, 11)), (idx(aaa.arr1, 12)), (idx(aaa.arr1, 13)), (idx(aaa.arr1, 14)), (idx(aaa.arr1, 15)), (idx(aaa.arr1, 16)), (idx(aaa.arr1, 17)), (idx(aaa.arr1, 18)), (idx(aaa.arr2, 20)), (idx(aaa.arr2, 21)), (idx(aaa.arr2, 22)), (idx(aaa.arr2, 23)), (idx(aaa.arr2, 24)), (idx(aaa.arr2, 25)), (idx(aaa.arr2, 26)), (idx(aaa.arr2, 27)), (idx(aaa.arr2, 28)), (idx(aaa.arr2, 30)), (idx(aaa.arr2, 31)), (idx(aaa.arr2, 32)), (idx(aaa.arr2, 33)), (idx(aaa.arr2, 34)), (idx(aaa.arr2, 35)), (idx(aaa.arr2, 36)), (idx(aaa.arr2, 37)), (idx(aaa.arr2, 38)), (idx(aaa.arr1, 40)), (idx(aaa.arr1, 41)), (idx(aaa.arr1, 42)), (idx(aaa.arr1, 43)), (idx(aaa.arr1, 44)), (idx(aaa.arr1, 45)), (idx(aaa.arr1, 46)), (idx(aaa.arr1, 47)), (idx(aaa.arr1, 48)), (icount((aaa.arr1 - '{1000,1010,1020,1030,1040}'::integer[]))), (icount((aaa.arr2 - '{1000,1010,1020,1030,1040}'::integer[]))), aaa.refs1, aaa.refs2
+        Sort Method: quicksort  Memory: 66kB
+        Buffers: shared hit=89
+        ->  Subquery Scan on aaa  (cost=656.29..987.69 rows=287 width=284) (actual time=0.522..1.074 rows=110 loops=1)
+              Buffers: shared hit=89
+              ->  HashAggregate  (cost=656.29..949.66 rows=287 width=168) (actual time=0.520..0.970 rows=110 loops=1)
+                    Group Key: osm_route_members.member
+                    Batches: 1  Memory Usage: 157kB
+                    Buffers: shared hit=89
+                    ->  Nested Loop  (cost=5.07..532.17 rows=287 width=300) (actual time=0.057..0.249 rows=185 loops=1)
+                          Buffers: shared hit=89
+                          ->  Bitmap Heap Scan on osm_route_members  (cost=4.78..322.41 rows=297 width=268) (actual time=0.052..0.093 rows=329 loops=1)
+                                Recheck Cond: (geometry && '0103000020110F0000010000000500000099FA35CC39EF3C41AAEAD0E9F564574199FA35CC39EF3C410DC69B48F2675741236861472BFB3C410DC69B48F2675741236861472BFB3C41AAEAD0E9F564574199FA35CC39EF3C41AAEAD0E9F5645741'::geometry)
+                                Heap Blocks: exact=35
+                                Buffers: shared hit=44
+                                ->  Bitmap Index Scan on osm_route_members_geom  (cost=0.00..4.71 rows=297 width=0) (actual time=0.048..0.048 rows=329 loops=1)
+                                      Index Cond: (geometry && '0103000020110F0000010000000500000099FA35CC39EF3C41AAEAD0E9F564574199FA35CC39EF3C410DC69B48F2675741236861472BFB3C410DC69B48F2675741236861472BFB3C41AAEAD0E9F564574199FA35CC39EF3C41AAEAD0E9F5645741'::geometry)
+                                      Buffers: shared hit=9
+                          ->  Memoize  (cost=0.29..0.71 rows=1 width=48) (actual time=0.000..0.000 rows=1 loops=329)
+                                Cache Key: osm_route_members.osm_id
+                                Cache Mode: logical
+                                Hits: 314  Misses: 15  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                                Buffers: shared hit=45
+                                ->  Index Scan using osm_routes_pkey on osm_routes  (cost=0.28..0.70 rows=1 width=48) (actual time=0.004..0.004 rows=1 loops=15)
+                                      Index Cond: (osm_id = osm_route_members.osm_id)
+                                      Filter: ((state)::text <> 'proposed'::text)
+                                      Rows Removed by Filter: 0
+                                      Buffers: shared hit=45
+                    SubPlan 1
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.002..0.002 rows=2 loops=110)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm.itm, '	'::text, 1), ''::text), split_part(itm.itm, '	'::text, 2))), itm.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=2 loops=110)
+                                  Group Key: itm.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=110)
+                    SubPlan 2
+                      ->  Sort  (cost=0.47..0.49 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=110)
+                            Sort Key: (COALESCE(NULLIF(split_part(itm_1.itm, '	'::text, 1), ''::text), split_part(itm_1.itm, '	'::text, 2))), itm_1.itm
+                            Sort Method: quicksort  Memory: 25kB
+                            ->  HashAggregate  (cost=0.13..0.30 rows=10 width=64) (actual time=0.001..0.001 rows=1 loops=110)
+                                  Group Key: itm_1.itm
+                                  Batches: 1  Memory Usage: 24kB
+                                  ->  Function Scan on unnest itm_1  (cost=0.00..0.10 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=110)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.351 ms
+Execution Time: 1.509 ms
+
+== control z16 roads (35871/22736), upstream
+Sort  (cost=2024.23..2024.63 rows=159 width=284) (actual time=2.706..2.728 rows=477 loops=1)
+  Sort Key: roads.z_order, (CASE WHEN (((roads.type)::text = 'rail'::text) AND ((roads.service)::text = ANY ('{"",main}'::text[]))) THEN 2 ELSE 1 END), roads.osm_id
+  Sort Method: quicksort  Memory: 100kB
+  Buffers: shared hit=2775 read=36
+  ->  Subquery Scan on roads  (cost=28.26..2018.42 rows=159 width=284) (actual time=0.057..1.931 rows=477 loops=1)
+        Buffers: shared hit=2775 read=36
+        ->  Append  (cost=28.26..2017.62 rows=159 width=280) (actual time=0.056..1.873 rows=477 loops=1)
+              Buffers: shared hit=2775 read=36
+              ->  Hash Left Join  (cost=28.26..1966.62 rows=158 width=263) (actual time=0.056..1.442 rows=477 loops=1)
+                    Hash Cond: ((osm_roads.osm_id = trail_runs.osm_id) AND ((osm_roads.type)::text = (trail_runs.type)::text))
+                    Buffers: shared hit=2226
+                    ->  Index Scan using osm_roads_geom on osm_roads  (cost=0.29..180.46 rows=158 width=235) (actual time=0.034..0.337 rows=477 loops=1)
+                          Index Cond: (geometry && '0103000020110F00000100000005000000A5CE5692DAF33C41AD1F591B1E665741A5CE5692DAF33C410A911317CA665741179440818AF63C410A911317CA665741179440818AF63C41AD1F591B1E665741A5CE5692DAF33C41AD1F591B1E665741'::geometry)
+                          Filter: (((type)::text <> 'footway'::text) OR (COALESCE((tags -> 'footway'::text), ''::text) <> ALL ('{sidewalk,crossing,traffic_island}'::text[])))
+                          Rows Removed by Filter: 89
+                          Buffers: shared hit=354
+                    ->  Hash  (cost=27.95..27.95 rows=2 width=47) (actual time=0.007..0.009 rows=0 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                          Buffers: shared hit=1
+                          ->  Subquery Scan on trail_runs  (cost=27.88..27.95 rows=2 width=47) (actual time=0.007..0.008 rows=0 loops=1)
+                                Buffers: shared hit=1
+                                ->  GroupAggregate  (cost=27.88..27.93 rows=2 width=47) (actual time=0.007..0.008 rows=0 loops=1)
+                                      Group Key: runs.osm_id, runs.type
+                                      Buffers: shared hit=1
+                                      ->  Sort  (cost=27.88..27.89 rows=2 width=48) (actual time=0.007..0.008 rows=0 loops=1)
+                                            Sort Key: runs.osm_id, runs.type
+                                            Sort Method: quicksort  Memory: 25kB
+                                            Buffers: shared hit=1
+                                            ->  Subquery Scan on runs  (cost=14.96..27.87 rows=2 width=48) (actual time=0.006..0.007 rows=0 loops=1)
+                                                  Buffers: shared hit=1
+                                                  ->  WindowAgg  (cost=14.96..27.85 rows=2 width=84) (actual time=0.006..0.006 rows=0 loops=1)
+                                                        Buffers: shared hit=1
+                                                        ->  Incremental Sort  (cost=14.96..27.56 rows=2 width=238) (actual time=0.005..0.006 rows=0 loops=1)
+                                                              Sort Key: clustered.key, clustered.run
+                                                              Presorted Key: clustered.key
+                                                              Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                                                              Buffers: shared hit=1
+                                                              ->  Subquery Scan on clustered  (cost=2.42..27.47 rows=2 width=238) (actual time=0.004..0.004 rows=0 loops=1)
+                                                                    Buffers: shared hit=1
+                                                                    ->  WindowAgg  (cost=2.42..27.45 rows=2 width=238) (actual time=0.004..0.004 rows=0 loops=1)
+                                                                          Buffers: shared hit=1
+                                                                          ->  Sort  (cost=2.42..2.43 rows=2 width=234) (actual time=0.004..0.004 rows=0 loops=1)
+                                                                                Sort Key: "*VALUES*".column1
+                                                                                Sort Method: quicksort  Memory: 25kB
+                                                                                Buffers: shared hit=1
+                                                                                ->  Nested Loop  (cost=0.14..2.42 rows=2 width=234) (actual time=0.003..0.003 rows=0 loops=1)
+                                                                                      Buffers: shared hit=1
+                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1  (cost=0.14..2.36 rows=1 width=218) (actual time=0.003..0.003 rows=0 loops=1)
+                                                                                            Index Cond: (geometry && '0103000020110F000001000000050000006B6662E8BDF33C419E05DCF0166657416B6662E8BDF33C4119AB9041D166574151FC342BA7F63C4119AB9041D166574151FC342BA7F63C419E05DCF0166657416B6662E8BDF33C419E05DCF016665741'::geometry)
+                                                                                            Buffers: shared hit=1
+                                                                                      ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=2 width=32) (never executed)
+                                                                                            Filter: column2
+                    SubPlan 1
+                      ->  Limit  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=457)
+                            Buffers: shared hit=1871
+                            ->  Sort  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=457)
+                                  Sort Key: osm_routes_1.piste_type
+                                  Sort Method: quicksort  Memory: 25kB
+                                  Buffers: shared hit=1871
+                                  ->  Nested Loop  (cost=0.70..8.41 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=457)
+                                        Buffers: shared hit=1871
+                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1  (cost=0.42..3.38 rows=2 width=8) (actual time=0.001..0.001 rows=0 loops=457)
+                                              Index Cond: ((type = 1) AND (member = (- osm_roads.osm_id)))
+                                              Buffers: shared hit=1436
+                                        ->  Index Scan using osm_routes_pkey on osm_routes osm_routes_1  (cost=0.28..2.51 rows=1 width=9) (actual time=0.001..0.001 rows=0 loops=145)
+                                              Index Cond: (osm_id = osm_route_members_1.osm_id)
+                                              Filter: (((type)::text = ANY ('{piste,ski}'::text[])) AND ((piste_type)::text <> ''::text))
+                                              Rows Removed by Filter: 1
+                                              Buffers: shared hit=435
+                    SubPlan 3
+                      ->  Index Scan using osm_landcovers_type on osm_landcovers  (cost=0.42..80.03 rows=71 width=8) (never executed)
+                            Index Cond: ((type)::text = 'pier'::text)
+              ->  Subquery Scan on "*SELECT* 2"  (cost=50.19..50.21 rows=1 width=462) (actual time=0.398..0.398 rows=0 loops=1)
+                    Buffers: shared hit=549 read=36
+                    ->  Unique  (cost=50.19..50.20 rows=1 width=439) (actual time=0.397..0.398 rows=0 loops=1)
+                          Buffers: shared hit=549 read=36
+                          ->  Sort  (cost=50.19..50.19 rows=1 width=439) (actual time=0.397..0.398 rows=0 loops=1)
+                                Sort Key: osm_route_members.member, osm_routes.piste_type
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=549 read=36
+                                ->  Nested Loop  (cost=0.99..50.18 rows=1 width=439) (actual time=0.396..0.397 rows=0 loops=1)
+                                      Buffers: shared hit=549 read=36
+                                      ->  Nested Loop Anti Join  (cost=0.71..36.10 rows=6 width=261) (actual time=0.396..0.396 rows=0 loops=1)
+                                            Buffers: shared hit=549 read=36
+                                            ->  Index Scan using osm_route_members_geom on osm_route_members  (cost=0.28..18.18 rows=13 width=261) (actual time=0.014..0.064 rows=179 loops=1)
+                                                  Index Cond: (geometry && '0103000020110F00000100000005000000A5CE5692DAF33C41AD1F591B1E665741A5CE5692DAF33C410A911317CA665741179440818AF63C410A911317CA665741179440818AF63C41AD1F591B1E665741A5CE5692DAF33C41AD1F591B1E665741'::geometry)
+                                                  Filter: (type = 1)
+                                                  Rows Removed by Filter: 1
+                                                  Buffers: shared hit=47
+                                            ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2  (cost=0.43..1.55 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=179)
+                                                  Index Cond: (osm_id = (- osm_route_members.member))
+                                                  Heap Fetches: 0
+                                                  Buffers: shared hit=502 read=36
+                                      ->  Index Scan using osm_routes_pkey on osm_routes  (cost=0.28..2.34 rows=1 width=9) (never executed)
+                                            Index Cond: (osm_id = osm_route_members.osm_id)
+                                            Filter: (((type)::text = ANY ('{piste,ski}'::text[])) AND ((piste_type)::text <> ''::text))
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.668 ms
+Execution Time: 2.827 ms
+
+== control z16 roads (35871/22736), patch
+Sort  (cost=1526.73..1527.02 rows=118 width=284) (actual time=2.500..2.521 rows=477 loops=1)
+  Sort Key: roads.z_order, (CASE WHEN (((roads.type)::text = 'rail'::text) AND ((roads.service)::text = ANY ('{"",main}'::text[]))) THEN 2 ELSE 1 END), roads.osm_id
+  Sort Method: quicksort  Memory: 100kB
+  Buffers: shared hit=2821
+  ->  Subquery Scan on roads  (cost=28.27..1522.67 rows=118 width=284) (actual time=0.051..1.711 rows=477 loops=1)
+        Buffers: shared hit=2821
+        ->  Append  (cost=28.27..1522.08 rows=118 width=280) (actual time=0.051..1.656 rows=477 loops=1)
+              Buffers: shared hit=2821
+              ->  Hash Left Join  (cost=28.27..1464.32 rows=117 width=261) (actual time=0.050..1.423 rows=477 loops=1)
+                    Hash Cond: ((osm_roads.osm_id = trail_runs.osm_id) AND ((osm_roads.type)::text = (trail_runs.type)::text))
+                    Buffers: shared hit=2237
+                    ->  Index Scan using osm_roads_geom on osm_roads  (cost=0.29..134.28 rows=117 width=233) (actual time=0.032..0.325 rows=477 loops=1)
+                          Index Cond: (geometry && '0103000020110F00000100000005000000A5CE5692DAF33C41AD1F591B1E665741A5CE5692DAF33C410A911317CA665741179440818AF63C410A911317CA665741179440818AF63C41AD1F591B1E665741A5CE5692DAF33C41AD1F591B1E665741'::geometry)
+                          Filter: (((type)::text <> 'footway'::text) OR (COALESCE((tags -> 'footway'::text), ''::text) <> ALL ('{sidewalk,crossing,traffic_island}'::text[])))
+                          Rows Removed by Filter: 89
+                          Buffers: shared hit=365
+                    ->  Hash  (cost=27.95..27.95 rows=2 width=47) (actual time=0.007..0.008 rows=0 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                          Buffers: shared hit=1
+                          ->  Subquery Scan on trail_runs  (cost=27.89..27.95 rows=2 width=47) (actual time=0.007..0.008 rows=0 loops=1)
+                                Buffers: shared hit=1
+                                ->  GroupAggregate  (cost=27.89..27.93 rows=2 width=47) (actual time=0.007..0.007 rows=0 loops=1)
+                                      Group Key: runs.osm_id, runs.type
+                                      Buffers: shared hit=1
+                                      ->  Sort  (cost=27.89..27.89 rows=2 width=48) (actual time=0.006..0.007 rows=0 loops=1)
+                                            Sort Key: runs.osm_id, runs.type
+                                            Sort Method: quicksort  Memory: 25kB
+                                            Buffers: shared hit=1
+                                            ->  Subquery Scan on runs  (cost=14.96..27.88 rows=2 width=48) (actual time=0.005..0.006 rows=0 loops=1)
+                                                  Buffers: shared hit=1
+                                                  ->  WindowAgg  (cost=14.96..27.86 rows=2 width=84) (actual time=0.005..0.006 rows=0 loops=1)
+                                                        Buffers: shared hit=1
+                                                        ->  Incremental Sort  (cost=14.96..27.57 rows=2 width=236) (actual time=0.005..0.006 rows=0 loops=1)
+                                                              Sort Key: clustered.key, clustered.run
+                                                              Presorted Key: clustered.key
+                                                              Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                                                              Buffers: shared hit=1
+                                                              ->  Subquery Scan on clustered  (cost=2.43..27.48 rows=2 width=236) (actual time=0.004..0.004 rows=0 loops=1)
+                                                                    Buffers: shared hit=1
+                                                                    ->  WindowAgg  (cost=2.43..27.46 rows=2 width=236) (actual time=0.004..0.004 rows=0 loops=1)
+                                                                          Buffers: shared hit=1
+                                                                          ->  Sort  (cost=2.43..2.43 rows=2 width=232) (actual time=0.004..0.004 rows=0 loops=1)
+                                                                                Sort Key: "*VALUES*".column1
+                                                                                Sort Method: quicksort  Memory: 25kB
+                                                                                Buffers: shared hit=1
+                                                                                ->  Nested Loop  (cost=0.14..2.42 rows=2 width=232) (actual time=0.003..0.003 rows=0 loops=1)
+                                                                                      Buffers: shared hit=1
+                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1  (cost=0.14..2.36 rows=1 width=216) (actual time=0.003..0.003 rows=0 loops=1)
+                                                                                            Index Cond: (geometry && '0103000020110F000001000000050000006B6662E8BDF33C419E05DCF0166657416B6662E8BDF33C4119AB9041D166574151FC342BA7F63C4119AB9041D166574151FC342BA7F63C419E05DCF0166657416B6662E8BDF33C419E05DCF016665741'::geometry)
+                                                                                            Buffers: shared hit=1
+                                                                                      ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=2 width=32) (never executed)
+                                                                                            Filter: column2
+                    SubPlan 1
+                      ->  Limit  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=457)
+                            Buffers: shared hit=1871
+                            ->  Sort  (cost=8.42..8.43 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=457)
+                                  Sort Key: osm_routes_1.piste_type
+                                  Sort Method: quicksort  Memory: 25kB
+                                  Buffers: shared hit=1871
+                                  ->  Nested Loop  (cost=0.70..8.41 rows=1 width=1) (actual time=0.002..0.002 rows=0 loops=457)
+                                        Buffers: shared hit=1871
+                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1  (cost=0.42..3.38 rows=2 width=8) (actual time=0.001..0.001 rows=0 loops=457)
+                                              Index Cond: ((type = 1) AND (member = (- osm_roads.osm_id)))
+                                              Buffers: shared hit=1436
+                                        ->  Index Scan using osm_routes_pkey on osm_routes osm_routes_1  (cost=0.28..2.51 rows=1 width=9) (actual time=0.001..0.001 rows=0 loops=145)
+                                              Index Cond: (osm_id = osm_route_members_1.osm_id)
+                                              Filter: (((type)::text = ANY ('{piste,ski}'::text[])) AND ((piste_type)::text <> ''::text))
+                                              Rows Removed by Filter: 1
+                                              Buffers: shared hit=435
+                    SubPlan 3
+                      ->  Index Scan using osm_landcovers_type on osm_landcovers  (cost=0.42..206.79 rows=186 width=8) (never executed)
+                            Index Cond: ((type)::text = 'pier'::text)
+              ->  Subquery Scan on "*SELECT* 2"  (cost=57.15..57.17 rows=1 width=469) (actual time=0.201..0.202 rows=0 loops=1)
+                    Buffers: shared hit=584
+                    ->  Unique  (cost=57.15..57.16 rows=1 width=446) (actual time=0.201..0.201 rows=0 loops=1)
+                          Buffers: shared hit=584
+                          ->  Sort  (cost=57.15..57.15 rows=1 width=446) (actual time=0.201..0.201 rows=0 loops=1)
+                                Sort Key: osm_route_members.member, osm_routes.piste_type
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=584
+                                ->  Nested Loop Anti Join  (cost=0.99..57.14 rows=1 width=446) (actual time=0.200..0.200 rows=0 loops=1)
+                                      Buffers: shared hit=584
+                                      ->  Nested Loop  (cost=0.56..54.85 rows=1 width=261) (actual time=0.200..0.200 rows=0 loops=1)
+                                            Buffers: shared hit=584
+                                            ->  Index Scan using osm_route_members_geom on osm_route_members  (cost=0.28..20.42 rows=15 width=268) (actual time=0.013..0.061 rows=179 loops=1)
+                                                  Index Cond: (geometry && '0103000020110F00000100000005000000A5CE5692DAF33C41AD1F591B1E665741A5CE5692DAF33C410A911317CA665741179440818AF63C410A911317CA665741179440818AF63C41AD1F591B1E665741A5CE5692DAF33C41AD1F591B1E665741'::geometry)
+                                                  Filter: (type = 1)
+                                                  Rows Removed by Filter: 1
+                                                  Buffers: shared hit=47
+                                            ->  Index Scan using osm_routes_pkey on osm_routes  (cost=0.28..2.29 rows=1 width=9) (actual time=0.001..0.001 rows=0 loops=179)
+                                                  Index Cond: (osm_id = osm_route_members.osm_id)
+                                                  Filter: (((type)::text = ANY ('{piste,ski}'::text[])) AND ((piste_type)::text <> ''::text))
+                                                  Rows Removed by Filter: 1
+                                                  Buffers: shared hit=537
+                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2  (cost=0.43..1.55 rows=1 width=8) (never executed)
+                                            Index Cond: (osm_id = (- osm_route_members.member))
+                                            Heap Fetches: 0
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.643 ms
+Execution Time: 2.617 ms
+

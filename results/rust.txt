@@ -1,0 +1,12 @@
+== BASE 066fa7d2132f7ec8404fe70b7188d0267db0f75e
+rustc 1.100.1 (20ddd0171 2026-11-25)
+fmt: clean
+warning: `freemap-outdoor-map` (bin "freemap-outdoor-map" test) generated 16 warnings (12 duplicates) (run `cargo clippy --fix --bin "freemap-outdoor-map" -p freemap-outdoor-map --tests -- ` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 16s
+test result: ok. 103 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.00s
+== PATCH 175d26a104491711d0865d74fa69c712a1c887e9
+rustc 1.100.1 (20ddd0171 2026-11-25)
+fmt: clean
+warning: `freemap-outdoor-map` (bin "freemap-outdoor-map" test) generated 16 warnings (12 duplicates) (run `cargo clippy --fix --bin "freemap-outdoor-map" -p freemap-outdoor-map --tests -- ` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+test result: ok. 103 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.00s
