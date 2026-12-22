@@ -53,10 +53,12 @@ def windows(db, z, with_lists, limit, busiest=False):
     return query(db, f"""
         WITH lists AS MATERIALIZED (SELECT ST_Envelope(m.geometry) AS box FROM osm_route_members m WHERE {mine}),
         candidates AS MATERIALIZED (
-            SELECT floor((ST_X(p) + {WORLD}) / {size})::int AS x, floor(({WORLD} - ST_Y(p)) / {size})::int AS y, count(*) AS n
-            FROM (SELECT {'(ST_DumpPoints(m.geometry)).geom' if with_lists else 'ST_PointN(m.geometry, 1)'} AS p
-                  FROM osm_route_members m WHERE m.type = 1 AND {mine if with_lists else 'true'}) AS points
-            GROUP BY 1, 2 {order} LIMIT {max(limit * 10, 1000)}
+            SELECT * FROM (
+                SELECT floor((ST_X(p) + {WORLD}) / {size})::int AS x, floor(({WORLD} - ST_Y(p)) / {size})::int AS y, count(*) AS n
+                FROM (SELECT {'(ST_DumpPoints(m.geometry)).geom' if with_lists else 'ST_PointN(m.geometry, 1)'} AS p
+                      FROM osm_route_members m WHERE m.type = 1 AND {mine if with_lists else 'true'}) AS points
+                GROUP BY 1, 2
+            ) AS tiles {order} LIMIT {max(limit * 10, 1000)}
         )
         SELECT x, y FROM candidates WHERE NOT {near} {order} LIMIT {limit}""")
 
