@@ -59,7 +59,8 @@ jobs:
       - uses: actions/cache/restore@v6
         with: { path: images.tar.zst, key: "${{ needs.plan.outputs.images }}", fail-on-cache-miss: true }
       - if: matrix.dataset
-        uses: actions/cache@v6
+        id: data
+        uses: actions/cache/restore@v6
         with: { path: data, key: "data-${{ matrix.dataset }}-261221" }
       - if: matrix.dataset
         run: |
@@ -67,6 +68,9 @@ jobs:
           [ -f $f ] || curl -sfL --retry 3 -o $f $url
           [ -f $f.md5 ] || curl -sfL --retry 3 $url.md5 | cut -d' ' -f1 > $f.md5
           echo "$(cat $f.md5)  $f" | md5sum -c; ls -la
+      - if: matrix.dataset && steps.data.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with: { path: data, key: "data-${{ matrix.dataset }}-261221" }
       - run: |
           zstd -dc images.tar.zst | docker load; rm images.tar.zst
           python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q psycopg2-binary pillow
@@ -76,7 +80,7 @@ jobs:
           nproc; free -h | head -2; df -h / | tail -1; lscpu | grep 'Model name'
           scripts/up.sh
       - run: |
-          set -o pipefail
+          set -o pipefail; git log -1 --format='scripts at %H'
           if [ -n "${{ matrix.dataset }}" ]; then
             scripts/dataset.sh ${{ matrix.dataset }} ${{ matrix.args }} 2>&1 | tee "out/${{ matrix.dataset }}.txt"
           else
@@ -97,15 +101,25 @@ jobs:
           - { dataset: durham, path: europe/united-kingdom/england/durham, args: "5 base 60 30 split old" }
     steps: *steps
 
-  countries:
+  denmark:
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'countries')
+    if: contains(needs.plan.outputs.jobs, 'denmark')
     runs-on: ubuntu-24.04-arm
     strategy:
       fail-fast: false
       matrix:
         include:
           - { dataset: denmark, path: europe/denmark, args: "2 base 150 40 split old" }
+    steps: *steps
+
+  slovakia:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'slovakia')
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           - { dataset: slovakia, path: europe/slovakia, args: "4 base 300 40", suffix: -1 }
           - { dataset: slovakia, path: europe/slovakia, args: "4 patch 50 40", suffix: -2 }
     steps: *steps
@@ -119,6 +133,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { dataset: germany, path: europe/germany, args: "1 base 200 40", suffix: -1 }
+          - { dataset: germany, path: europe/germany, args: "1 base 200 40 split", suffix: -1 }
           - { dataset: germany, path: europe/germany, args: "1 patch 100 40", suffix: -2 }
     steps: *steps

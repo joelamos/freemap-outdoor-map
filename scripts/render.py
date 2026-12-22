@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """What the renderer draws and how long it takes, for two databases side by side.
 
-render.py tiles <db a> <port a> <db b> <port b> <with|without> <per zoom> [may differ]
+render.py ways <db> <port> <schema a> <schema b> <all|ordinary>
+    Runs the renderer's own marking, label and legend queries for every way at once and
+    compares each way's colours, offsets and labels. `ordinary` leaves out the ways of
+    relations with lists.
+render.py tiles <port a> <port b> <db> <with|without> <per zoom> [may differ]
     Compares the PNG bytes of tiles with, or without, a relation with lists near them.
     Fails on a difference, except on the whole map at the zooms that may differ, or
     anywhere with `any`.
@@ -10,7 +14,7 @@ render.py export <port a> <port b> <db> <relation or lat,lon> <zoom>
 render.py sql <db a> <port a> <db b> <port b> <repeats> <out>
     Captures the queries on the route tables as the renderer sends them, saves their
     plans and times them alternately.
-render.py bench <db a> <port a> <db b> <port b> <repeats> <out>
+render.py bench <db a> <port a> <db b> <port b> <repeats> <out> [name of a]
     Times whole tiles over HTTP alternately.
 render.py picture <port a> <port b> <db> <name> <relation or lat,lon> <zoom> <columns> <rows>
 """
@@ -25,6 +29,7 @@ import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
 from lib import OFFSET, WORLD, query, tile_of
 
@@ -41,17 +46,19 @@ def windows(db, z, with_lists, limit, busiest=False):
     """Tiles with route members of relations with lists, or tiles with other routes and
     no relation with lists within the 2048 px the label query reaches."""
     size = 2 * WORLD / 2**z
-    mine = "m.osm_id IN (SELECT unnest(%(ids)s::bigint[]))"
-    far = "" if with_lists else f"""WHERE NOT EXISTS (SELECT 1 FROM osm_route_members m WHERE {mine} AND m.geometry &&
+    order = f"ORDER BY {'n DESC, ' if busiest else ''}hashint8(x::bigint * 1000003 + y)"
+    mine = f"m.osm_id = ANY ('{{{','.join(map(str, LIST_IDS))}}}'::bigint[])"
+    near = "false" if with_lists else f"""EXISTS (SELECT 1 FROM lists WHERE box &&
         ST_Expand(ST_MakeEnvelope(x * {size} - {WORLD}, {WORLD} - (y + 1) * {size}, (x + 1) * {size} - {WORLD}, {WORLD} - y * {size}, 3857), {size * 8.1}))"""
     return query(db, f"""
-        SELECT x, y FROM (
+        WITH lists AS MATERIALIZED (SELECT ST_Envelope(m.geometry) AS box FROM osm_route_members m WHERE {mine}),
+        candidates AS MATERIALIZED (
             SELECT floor((ST_X(p) + {WORLD}) / {size})::int AS x, floor(({WORLD} - ST_Y(p)) / {size})::int AS y, count(*) AS n
             FROM (SELECT {'(ST_DumpPoints(m.geometry)).geom' if with_lists else 'ST_PointN(m.geometry, 1)'} AS p
                   FROM osm_route_members m WHERE m.type = 1 AND {mine if with_lists else 'true'}) AS points
-            GROUP BY 1, 2
-        ) AS t {far}
-        ORDER BY {'n DESC, ' if busiest else ''}hashint8(x::bigint * 1000003 + y) LIMIT %(limit)s""", {"ids": LIST_IDS, "limit": limit})
+            GROUP BY 1, 2 {order} LIMIT {max(limit * 10, 1000)}
+        )
+        SELECT x, y FROM candidates WHERE NOT {near} {order} LIMIT {limit}""")
 
 
 def centre(db, target):
@@ -62,11 +69,11 @@ def centre(db, target):
         FROM (SELECT ST_Collect(geometry) AS g FROM osm_route_members WHERE type = 1 AND osm_id = %s) AS r) AS c""", (OFFSET - int(target),))[0]
 
 
-def tiles(db_a, port_a, db_b, port_b, which, limit, *may_differ):
+def tiles(port_a, port_b, db, which, limit, *may_differ):
     failed = unexpected = 0
     for variant in ("/routes", ""):
         for z in ZOOMS:
-            jobs = windows(db_b, z, which == "with", int(limit))
+            jobs = windows(db, z, which == "with", int(limit))
             if not jobs:
                 continue
             with ThreadPoolExecutor(2) as pool:
@@ -77,32 +84,33 @@ def tiles(db_a, port_a, db_b, port_b, which, limit, *may_differ):
                 unexpected += len(differ)
             print(f"{'routes only' if variant else 'whole map  '} z{z}: {len(jobs) - len(differ)} of {len(jobs)} tiles identical"
                   + (f", differing: {' '.join(f'{x}/{y}' for x, y in differ[:4])}" if differ else ""), flush=True)
-    print(f"{failed} tiles differ between {db_a} and {db_b} ({which} a relation with lists nearby), {unexpected} of them unexpectedly")
+    print(f"{failed} tiles differ ({which} a relation with lists nearby), {unexpected} of them unexpectedly")
     sys.exit(unexpected > 0)
 
 
 def export(port_a, port_b, db, target, z):
     """The legend lists the features in the picture and labels them with the refs by kind."""
+    results, items = zip(*(exported(p, db, target, z) for p in (port_a, port_b)))
+    print(f"z{z} export around {target} with a legend of {items[0]} possible items: {'identical' if results[0] == results[1] else 'DIFFERENT'}, {len(results[0])} bytes")
+    sys.exit(results[0] != results[1])
+
+
+def exported(port, db, target, z):
     x, y = tile_of(*centre(db, target), int(z))
     n = 2 ** int(z)
     lonw, lone = (x - 1) / n * 360 - 180, (x + 2) / n * 360 - 180
     lats = [math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * v / n)))) for v in (y + 2, y - 1)]
-    results = []
-    for port in (port_a, port_b):
-        items = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/legend").read())
-        items = items if isinstance(items, list) else items.get("items", [])
-        body = {"bbox": [lonw, lats[0], lone, lats[1]], "zoom": int(z), "format": "png", "scale": 2,
-                "features": {"layers": ["hikingTrails", "bicycleTrails", "skiTrails", "horseTrails"]},
-                "decorations": {"legend": {"title": "Legend", "categories": {i["category"]: i["category"] for i in items},
-                                           "items": {i["id"]: i["id"] for i in items}}}}
-        base = f"http://127.0.0.1:{port}/export"
-        req = urllib.request.Request(base, json.dumps(body).encode(), {"Content-Type": "application/json"})
-        token = json.loads(urllib.request.urlopen(req).read())["token"]
-        urllib.request.urlopen(urllib.request.Request(f"{base}?token={token}", method="HEAD"), timeout=300)
-        results.append(urllib.request.urlopen(f"{base}?token={token}", timeout=300).read())
-        open(f"out/export-{port}.png", "wb").write(results[-1])
-    print(f"exports with a legend of {len(items)} possible items: {'identical' if results[0] == results[1] else 'DIFFERENT'}, {len(results[0])} bytes")
-    sys.exit(results[0] != results[1])
+    items = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/legend").read())
+    items = items if isinstance(items, list) else items.get("items", [])
+    body = {"bbox": [lonw, lats[0], lone, lats[1]], "zoom": int(z), "format": "png", "scale": 2,
+            "features": {"layers": ["hikingTrails", "bicycleTrails", "skiTrails", "horseTrails"]},
+            "decorations": {"legend": {"title": "Legend", "categories": {i["category"]: i["category"] for i in items},
+                                       "items": {i["id"]: i["id"] for i in items}}}}
+    base = f"http://127.0.0.1:{port}/export"
+    req = urllib.request.Request(base, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    token = json.loads(urllib.request.urlopen(req).read())["token"]
+    urllib.request.urlopen(urllib.request.Request(f"{base}?token={token}", method="HEAD"), timeout=300)
+    return urllib.request.urlopen(f"{base}?token={token}", timeout=300).read(), len(items)
 
 
 def quartiles(v):
@@ -110,8 +118,8 @@ def quartiles(v):
     return f"{q[1]:8.2f} ms [{q[0]:.2f}-{q[2]:.2f}]"
 
 
-def report(name, a, b):
-    print(f"{name:<42} upstream {quartiles(a)}  patch {quartiles(b)}  {(st.median(b) / st.median(a) - 1) * 100:+6.1f}%", flush=True)
+def report(name, a, b, of_a="upstream"):
+    print(f"{name:<42} {of_a} {quartiles(a)}  patch {quartiles(b)}  {(st.median(b) / st.median(a) - 1) * 100:+6.1f}%", flush=True)
 
 
 def places(db_a, db_b):
@@ -121,10 +129,10 @@ def places(db_a, db_b):
                 yield label, z, x, y
 
 
-def capture(port, z, x, y):
-    """The statements on the route tables behind one tile, with their parameters."""
+def capture(request, z):
+    """The statements on the route tables behind one request, with their parameters."""
     since = query("postgres", "SELECT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')")[0][0]
-    get(port, "", z, x, y)
+    request()
     time.sleep(0.3)
     log = subprocess.run(["docker", "logs", "--since", since, "freemap-db"], capture_output=True, text=True)
     out = []
@@ -135,7 +143,7 @@ def capture(port, z, x, y):
             sql = m[1]
             params = dict(re.findall(r"\$(\d+) = '([^']*)'", detail))
             sql = re.sub(r"\$(\d+)", lambda p: f"'{params[p[1]]}'::float8", sql)
-            kind = "roads" if "tracktype" in sql else "labels" if is_label(params, z) else "marking"
+            kind = "roads" if "tracktype" in sql else "legend" if "AS refs_hiking" in sql else "labels" if is_label(params, z) else "marking"
             out.append((kind, sql))
     return sorted(out)
 
@@ -145,14 +153,45 @@ def is_label(params, z):
     return float(params["5"]) / (2 * WORLD / 2**z / 256) > 1000
 
 
+@contextmanager
+def logged(db):
+    """PostgreSQL logs the statements of render-patch while this is open."""
+    def switch(sql):
+        query("postgres", sql)
+        subprocess.run(["docker", "restart", "render-patch"], check=True, capture_output=True)
+        time.sleep(5)
+    switch(f"""ALTER DATABASE "{db}" SET log_statement = 'all'""")
+    try:
+        yield
+    finally:
+        switch(f'ALTER DATABASE "{db}" RESET log_statement')
+
+
+def ways(db, port, a, b, which):
+    x, y = tile_of(48.7, 19.1, 9)  # any place will do, as the bounds are taken out again
+    with logged(db):
+        found = {f"z{z}{'+' if z == 12 else ''} marking": s for z in (9, 10, 11, 12)
+                 for kind, s in capture(lambda: get(port, "", z, x << z - 9, y << z - 9), z) if kind == "marking"}
+        found["z14+ labels"] = dict(capture(lambda: get(port, "", 14, x << 5, y << 5), 14))["labels"]
+        found["legend labels"] = dict(capture(lambda: exported(port, db, "48.7,19.1", 14), 14))["legend"]
+    skip = "SELECT 0::bigint AS member" if which == "all" else f"SELECT DISTINCT member FROM {b}.osm_route_members WHERE osm_id = ANY ('{{{','.join(map(str, LIST_IDS))}}}'::bigint[])"
+    failed = 0
+    for name, statement in found.items():
+        inner = re.search(r"FROM \(\s*SELECT(.*GROUP BY\s+member)\s*\) AS aaa", statement, re.S)[1]
+        inner, n = re.subn(r"geometry && ST_Expand\(ST_MakeEnvelope\(.*?3857\), [^)]*\)", "member NOT IN (SELECT member FROM skip)", inner, flags=re.S)
+        assert n == 1, inner
+        of = {s: "SELECT member," + re.sub(r"\bosm_route(s|_members(_gen[01])?)\b", rf"{s}.\g<0>", inner) for s in (a, b)}
+        na, nb, gone, new = query(db, f"""WITH skip AS MATERIALIZED ({skip}), a AS MATERIALIZED ({of[a]}), b AS MATERIALIZED ({of[b]})
+            SELECT (SELECT count(*) FROM a), (SELECT count(*) FROM b), (SELECT count(*) FROM (TABLE a EXCEPT ALL TABLE b) AS gone),
+                   (SELECT count(*) FROM (TABLE b EXCEPT ALL TABLE a) AS new)""")[0]
+        failed += gone + new
+        print(f"{name:<14} {na} ways, " + ("identical" if not gone + new else f"DIFFERENT: {nb} in the other, {gone} only in {a}, {new} only in {b}"), flush=True)
+    sys.exit(failed > 0)
+
+
 def sql(db_a, port_a, db_b, port_b, repeats, out):
-    query("postgres", "ALTER DATABASE \"%s\" SET log_statement = 'all'" % db_b)
-    subprocess.run(["docker", "restart", "render-patch"], check=True, capture_output=True)
-    time.sleep(5)
-    captured = [(label, z, x, y, capture(port_b, z, x, y)) for label, z, x, y in list(places(db_a, db_b))]
-    query("postgres", 'ALTER DATABASE "%s" RESET log_statement' % db_b)
-    subprocess.run(["docker", "restart", "render-patch"], check=True, capture_output=True)
-    time.sleep(5)
+    with logged(db_b):
+        captured = [(label, z, x, y, capture(lambda: get(port_b, "", z, x, y), z)) for label, z, x, y in list(places(db_a, db_b))]
     import psycopg2
     conns = [psycopg2.connect(host="127.0.0.1", user="postgres", dbname=d) for d in (db_a, db_b)]
     curs = [c.cursor() for c in conns]
@@ -178,7 +217,7 @@ def sql(db_a, port_a, db_b, port_b, repeats, out):
     json.dump(raw, open(f"{out}-sql.json", "w"))
 
 
-def bench(db_a, port_a, db_b, port_b, repeats, out):
+def bench(db_a, port_a, db_b, port_b, repeats, out, of_a="upstream"):
     raw = {}
     for label, z, x, y in places(db_a, db_b):
         times = ([], [])
@@ -189,8 +228,8 @@ def bench(db_a, port_a, db_b, port_b, repeats, out):
                 t = time.perf_counter()
                 get((port_a, port_b)[s], "", z, x, y)
                 times[s].append((time.perf_counter() - t) * 1000)
-        report(f"{label} z{z} {x}/{y}", *times)
-        raw[f"{label} z{z}"] = {"tile": [x, y], "upstream": times[0], "patch": times[1]}
+        report(f"{label} z{z} {x}/{y}", *times, of_a)
+        raw[f"{label} z{z}"] = {"tile": [x, y], of_a: times[0], "patch": times[1]}
     json.dump(raw, open(f"{out}-tiles.json", "w"))
 
 
@@ -212,4 +251,4 @@ def picture(port_a, port_b, db, name, target, z, cols, rows):
 
 
 if __name__ == "__main__":
-    {f.__name__: f for f in (tiles, export, sql, bench, picture)}[sys.argv[1]](*sys.argv[2:])
+    {f.__name__: f for f in (ways, tiles, export, sql, bench, picture)}[sys.argv[1]](*sys.argv[2:])

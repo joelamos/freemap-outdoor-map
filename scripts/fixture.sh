@@ -24,7 +24,7 @@ python3 -c 'import json; from sys import path; path.insert(0, "scripts"); from l
 json.dump([i for i, in query("lists_patch", "SELECT DISTINCT osm_id FROM osm_routes")], open("work/lists.json", "w"))'
 check scripts/serve.sh base base separate 4001; check scripts/serve.sh patch patch lists_patch 4002
 # At z12 a way in several relations is drawn once for each on the base map, a way in one relation once.
-check python3 scripts/render.py tiles separate 4001 lists_patch 4002 with 400 12
+check python3 scripts/render.py tiles 4001 4002 lists_patch with 400 12
 db psql -qd lists_patch -c "CREATE TABLE repeated AS SELECT osm_id, type FROM osm_routes GROUP BY 1, 2 HAVING count(*) > 1"
 echo "routes with a repeated row in lists_patch: $(db psql -d lists_patch -Atc 'SELECT count(*) FROM repeated')"
 

@@ -47,25 +47,44 @@ for t in tables:
     else:
         same += 1
 print(f"{same} of {len(tables)} tables identical, {len(normalized)} more with the rings in another order{': ' if normalized else ''}{', '.join(normalized)}; {total} rows in all tables upstream")
+
+
+def simplified(t, na, nb):
+    """Whether `t` holds simplified polygons that differ by a hair: simplifying keeps the
+    first point of a ring, so a ring that starts elsewhere gives another shape."""
+    areas = [query(db, f"SELECT coalesce(sum(ST_Area(geometry)), 0) FROM {t}")[0][0] for db in (base, patch)]
+    print(f"{t}: {na} -> {nb} rows, total area {(areas[1] / areas[0] - 1) * 100 if areas[0] else 0:+.5f}%")
+    return na == nb and abs(areas[1] - areas[0]) <= areas[0] * 1e-4
+
+
+POLYGONS = re.compile(r"osm_(landcovers|waterareas)_gen[01]")
 if not opl:
-    print(*(f"{t}: {na} -> {nb} rows" for t, _, na, nb in differ), sep="\n", end="\n" if differ else "")
-    sys.exit(bool(differ))
+    bad = 0
+    for t, _, na, nb in differ:
+        if POLYGONS.fullmatch(t):
+            bad += not simplified(t, na, nb)
+        else:
+            print(f"{t}: {na} -> {nb} rows")
+            bad += 1
+    sys.exit(bool(bad))
 
 tags = {i: t for i, t, _, _ in relations(opl)}
 lists = {i for i, t in tags.items() if is_list(t)}
 print(f"{sum(t.get('type') == 'route' and t.get('route') in MODES for t in tags.values())} relations with a single mapped route value, {len(lists)} with a list")
 bad = 0
 for t, cols, na, nb in differ:
-    print(f"{t}: {na} -> {nb} rows")
+    if POLYGONS.fullmatch(t):
+        bad += not simplified(t, na, nb)
+        continue
     if not t.startswith("osm_route"):
+        print(f"{t}: {na} -> {nb} rows")
         bad += 1
         continue
-    each = f"SELECT osm_id, md5(ROW({cols})::text) FROM {t}"
-    a, b = Counter(query(base, each)), Counter(query(patch, each))
-    for label, d in (("gone", a - b), ("new", b - a)):
-        ids = {OFFSET - i for i, _ in d}
-        print(f"  {label}: {sum(d.values())} rows of {len(ids)} relations, {len(ids - lists)} of them without a list")
-        bad += len(ids - lists)
+    each = f"SELECT osm_id, count(*), sum(hashtextextended(ROW({cols})::text, 0)::numeric) FROM {t} GROUP BY 1"
+    a, b = ({OFFSET - i: rest for i, *rest in query(db, each)} for db in (base, patch))
+    changed = {i for i in a.keys() | b.keys() if a.get(i) != b.get(i)}
+    print(f"{t}: {na} -> {nb} rows; {len(changed)} relations differ, {len(changed - lists)} of them without a list")
+    bad += len(changed - lists)
 
 RANK = "inrl"
 got = {}
@@ -89,9 +108,13 @@ for i, t in tags.items():
     elif got[i] != want:
         wrong.append((i, t["route"], t.get("network"), dict(got[i])))
 print(f"{sum(map(len, got.values()))} route rows checked against the tags, {len(wrong)} wrong", *wrong[:10])
-# imposm skips a relation when one of its member ways lies outside the extract.
-cut = {int(i) for i in re.findall(r"^w\d+ in r(\d+)", open("work/missing.txt").read(), re.M)}
-print(f"{len(missing)} relations not imported ({len(lists & set(missing))} with a list), {len(set(missing) - cut)} of them with all their ways in the extract", *sorted(set(missing) - cut)[:10])
+# imposm skips a relation when the extract lacks one of its ways, or a node of one.
+refs = open("work/missing.txt").read()
+cut = {int(i) for i in re.findall(r"^w\d+ in r(\d+)", refs, re.M)}
+short = set(re.findall(r"^n\d+ in (w\d+)", refs, re.M))
+if short:
+    cut |= {i for i, _, ms, _ in relations(opl) if any(m.split("@")[0] in short for m in ms)}
+print(f"{len(missing)} relations not imported ({len(lists & set(missing))} with a list), {len(set(missing) - cut)} of them complete in the extract", *sorted(set(missing) - cut)[:10])
 bad += len(lists & set(missing) - cut)
 
 multiplicity = {i: Counter(m[1:].split("@")[0] for m in ms if m[0] == "w") for i, _, ms, _ in relations(opl) if i in lists}
