@@ -80,7 +80,7 @@ if [[ $extras == *" split "* ]]; then
   check python3 scripts/render.py members "$base" 4002 r_split r_patch all
   # At z12 a way in several relations is drawn once for each on the base map, a way in one relation once.
   check python3 scripts/render.py tiles 4001 4002 "$patch" with "$tiles" 12
-  check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name-separate" separate
+  check python3 scripts/render.py bench "$base" 4001 "$patch" 4002 "$repeats" "out/$name-separate" separate; swapped
 
   section "Every osm_routes row twice against once: every member, tiles and exports with a legend"
   check scripts/share.sh "$patch" "$base" r_twice
