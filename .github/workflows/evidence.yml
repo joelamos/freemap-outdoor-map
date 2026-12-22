@@ -24,8 +24,9 @@ jobs:
           source versions.sh
           git clone -q "$IMPOSM" imposm && git -C imposm checkout -q "$IMPOSM_COMMIT"
           git clone -q "$FORK" repo && git -C repo checkout -q "$PATCH"
-          docker build -q -t freemap-db -f docker/Dockerfile.db imposm
-          docker build -q -t freemap-renderer -f docker/Dockerfile.renderer repo
+          docker build -q -t freemap-db -f docker/Dockerfile.db imposm & db=$!
+          docker build --progress plain -t freemap-renderer -f docker/Dockerfile.renderer repo > build.log 2>&1 || { grep -v Compiling build.log | tail -80; exit 1; }
+          wait $db
           docker run --rm freemap-renderer cat /usr/local/bin/rustc-version
           docker save freemap-db freemap-renderer | zstd -T0 -5 > images.tar.zst; ls -la images.tar.zst
 
