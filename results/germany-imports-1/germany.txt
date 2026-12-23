@@ -1,0 +1,37 @@
+
+## Extract
+2026-12-21T21:22:51Z
+34 relations with lists: [(('horse;carriage', 'rhn'), 10), (('hiking;cycling', 'lwn;lcn'), 4), (('foot;bicycle', None), 3), (('nordic_walking;hiking', 'Nordic-Walking-Park Dammer Berge'), 3), (('bicycle;hiking', 'lcn;lwn'), 2), (('bicycle;hiking', 'lcn'), 2), (('hiking;running', None), 1), (('bicycle;foot', None), 1), (('bicycle', 'lcn;lwn'), 1), (('bicycle;inline_skates;hiking', 'lcn'), 1), (('horse;carriage', None), 1), (('hiking;foot;bicycle', None), 1)]
+relations that start with a node: 65871 such nodes, 64996 of them in the extract
+
+## Imports, alternating
+germany_base import: 5457.20 s wall, 10083.00 s user, 5037 MiB peak
+  disk used, free:   79G   66G
+  pages swapped in, out since boot: 0 0 
+germany_patch import: 5527.45 s wall, 9748.02 s user, 4999 MiB peak
+  disk used, free:  113G   32G
+  pages swapped in, out since boot: 0 0 
+base wall median 5457.2 [5457.2-5457.2] s; user median 10083.0 [10083.0-10083.0] s; peak memory median 5037.0 [5037.0-5037.0] MiB; 1 runs
+patch wall median 5527.4 [5527.4-5527.4] s; user median 9748.0 [9748.0-9748.0] s; peak memory median 4999.0 [4999.0-4999.0] MiB; 1 runs
+
+## Size
+base: database 37090637491 B, route tables 2839224320 B, 113280 routes, 3925732 members
+patch: database 37090916019 B, route tables 2839527424 B, 113325 routes, 3927273 members
+
+## Tables
+17 of 31 tables identical, 5 more with the rings in another order: osm_buildings, osm_landcovers, osm_places, osm_power_generators, osm_waterareas; 124938290 rows in all tables upstream
+115469 relations with a single mapped route value, 34 with a list
+osm_landcovers_gen0: 252341 -> 252340 rows, total area +0.00002%
+osm_landcovers_gen1: 1831166 -> 1831166 rows, total area +0.00002%
+osm_pois: 15061548 -> 15061548 rows
+osm_route_members: 3925732 -> 3927273 rows; 32 relations differ, 0 of them without a list
+osm_route_members_gen0: 3925732 -> 3927273 rows; 32 relations differ, 0 of them without a list
+osm_route_members_gen1: 3925732 -> 3927273 rows; 32 relations differ, 0 of them without a list
+osm_routes: 113280 -> 113325 rows; 33 relations differ, 0 of them without a list
+osm_waterareas_gen0: 3708 -> 3708 rows, total area -0.00106%
+osm_waterareas_gen1: 23179 -> 23179 rows, total area -0.00002%
+113325 route rows checked against the tags, 0 wrong
+2190 relations not imported (1 with a list), 0 of them although the extract has their ways and first member
+osm_route_members: 1499 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+osm_route_members_gen1: 1499 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+osm_route_members_gen0: 1499 member ways of relations with lists, 0 missing or with more or fewer rows than memberships

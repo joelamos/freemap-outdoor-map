@@ -6,7 +6,7 @@ Both databases exist side by side in every run, so tables, tiles and timings are
 
 ## Results
 
-The raw output of every run is in [results](results).
+The raw output of every run is in [results](results). Germany's is [spread over several jobs](#germanys-jobs).
 
 ### Lists against separate relations
 
@@ -15,7 +15,7 @@ Each relation with lists was replaced by the equivalent separate relations, one 
 | Extract | Relations with lists | Members compared | Different | Tile pairs | Different |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Durham | 17 | 4,329 | 0 | 548 | z12 base map only |
-| Denmark | 4 | 80,841 | 0 | 1,024 | z12 base map only |
+| Denmark | 4 | 80,723 | 0 | 1,024 | z12 base map only |
 | Germany | 34 | 1,986,346 | 0\* | 1,810 | z12 base map only |
 
 \* At z11, one of them had the same colours, offsets and labels but another geometry, for a reason that has nothing to do with lists: see [Repeated values](#repeated-values).
@@ -31,15 +31,18 @@ A list differs from separate relations in two ways:
 
 | Extract | Members outside those relations | Different | Tile pairs away from them | Different |
 | --- | ---: | ---: | ---: | ---: |
-| Slovakia (no relations with lists) | 100,228 | 0 | 4,652 | 0 |
+| Slovakia (no relations with lists) | 100,177 | 0 | 4,652 | 0 |
 | Durham | 3,992 | 0 | 304 | 0 |
-| Denmark | 80,429 | 0 | 1,666 | 0 |
+| Denmark | 80,311 | 0 | 1,666 | 0 |
 | Germany | 1,984,826 | 0 | 3,616 | 0 |
 
 All other tables have the same rows, apart from differences that two imports with the *same* mapping have too:
 
-- The importer doesn't always write the rings of a multipolygon in the same order. Tables that differ are compared again with normalized geometries.
-- Simplifying keeps the first point of a ring, so four tables of simplified land cover and water (`osm_landcovers_gen*`, `osm_waterareas_gen*`) can't be compared like that. They pass if they have the same number of rows and the same total area within 0.01%.
+- The importer writes the polygons of a multipolygon in random order. Tables that differ are compared again with normalized geometries.
+- The point on a multipolygon in `osm_pois` can depend on that order. One of them differed in some pairs of imports.
+- Simplifying keeps the first point of a ring, so the simplified land cover and water (`osm_landcovers_gen*`, `osm_waterareas_gen*`) can't be compared like that. They pass if they have the same total area within 0.01%, and the same number of rows apart from polygons right at the size limit in `mapping.yaml`.
+
+To check that these have nothing to do with the change, Germany's multipolygons were imported 13 times with the *upstream* mapping ([output](results/germany-repeat/germany.txt)). In 5 of 12 comparisons with the first import, the point of [one multipolygon](https://www.openstreetmap.org/relation/20433244) moved by 11 m. In one of them, another polygon was missing from `osm_landcovers_gen0`, because its simplified area was 497,733 m² instead of 503,091 m² and the limit is 500,000 m².
 
 Row order also varies between imports, overlapping features draw in row order, and PostgreSQL returns groups in another order when it picks another plan. Tiles are therefore compared under controlled ordering: both renderers read one database, with only the route tables swapped and copied in a fixed order, and with hash aggregation, parallel workers and synchronized scans turned off ([share.sh](scripts/share.sh), [serve.sh](scripts/serve.sh)).
 
@@ -61,7 +64,7 @@ On the made-up relations, a diff that adds, edits and removes lists gives the sa
 
 New and edited relations with lists appear as soon as `imposm run` uses the new mapping. A re-import adds the existing ones.
 
-As an experiment, one change file with only those relations also gave the same tables as a new import (to 10 cm), in 0.5 s for Durham and 1.4 s for Denmark. It was only tested with the same extract that the database was made from, not on a database that `imposm run` had kept up to date:
+As an experiment, one change file with only those relations also gave the same tables as a new import (to 10 cm), in 0.6 s for Durham and 1.9 s for Denmark. It was only tested with the same extract that the database was made from, not on a database that `imposm run` had kept up to date:
 
 ```sh
 osmium tags-filter -R extract.osm.pbf r/type=route -o routes.osm.pbf
@@ -75,24 +78,47 @@ A change file without a state resets `last.state.txt`, and replication would the
 
 ### Cost
 
-Each pair ran on one GitHub runner (4 Arm cores, 16 GB), alternating between the two mappings. Medians, upstream → patch:
+Each pair ran on one GitHub runner (4 Arm cores, 16 GB), alternating between the two mappings. Medians, upstream → patch, with a pair for each job where there were two:
 
-COSTTABLE
+| | Slovakia | Denmark | Germany |
+| --- | ---: | ---: | ---: |
+| Relations with lists | 0 | 4 | 34 |
+| Import | 173.4 → 173.3 s, 177.2 → 177.4 s | 234.1 → 233.9 s | 5,457 → 5,527 s, 5,461 → 5,496 s |
+| Database | 2.64 → 2.64 GB | 3.43 → 3.43 GB | 37.09 → 37.09 GB |
+| Tiles with such a trail, z9–z16 | | +0.2% to +8.6% | −2.9% to +9.3% |
+| Tiles without one, z9–z16 | −1.7% to +1.5% | −1.5% to +0.6% | −2.6% to +3.8% |
 
-For tiles, one database holds both sets of route tables, and PostgreSQL chooses its own plans. "With such a trail" is the tile with the most vertices of relations with lists, "without" the tile where the most route members start, away from those relations. Tiles were also timed from the two complete databases, where a plan for another table can differ by chance as well.
+For tiles, one database holds both sets of route tables, and PostgreSQL chooses its own plans. "With such a trail" is the tile with the most vertices of relations with lists, "without" the tile where the most route members start, away from those relations. The largest increase in a median was 12 ms. Tiles were also timed from the two complete databases, where a plan for another table can differ by chance as well.
 
-A tile with such a trail has more to draw. Against *separate relations* for the same trail, it takes between 0.8% less and 0.4% more in Denmark, and between 0.7% less and 1.0% more in Germany, except for one z13 tile that took 18% less. That comparison uses the controlled ordering described above, with its restrictions on plans.
+A tile with such a trail has more to draw. Against *separate relations* for the same trail, it takes between 0.9% less and 0.4% more in Denmark, and between 0.7% less and 1.0% more in Germany, except for one z13 tile that took 18% less. That comparison uses the controlled ordering described above, with its restrictions on plans.
 
-**Query plans.** On both sides, every query finds roads and route members through the same spatial and membership indexes. The rest of a plan isn't always the same: PostgreSQL may read the small `osm_routes` table whole or by another index, scan an index directly or through a bitmap, or group rows another way. It decides from estimates, which change with the number of routes and with the random sample that `ANALYZE` takes. Each query was therefore planned after 20 runs of `ANALYZE` on each side:
+**Query plans.** On both sides, the queries find roads and route members through the indexes on their geometry and ids. The one exception is the same on both sides: a z12 tile covers half of Durham's 5,000 route members, and PostgreSQL reads that table whole. Otherwise a plan isn't always the same: PostgreSQL may read the small `osm_routes` table whole or by an index, combine or swap indexes, scan one directly or through a bitmap, or group rows another way. It decides from estimates, which change with the number of routes and with the random sample that `ANALYZE` takes. Each query was therefore planned after 20 runs of `ANALYZE` on each side:
 
-- **Slovakia** (the same routes on both sides): 12 of 15 queries always had one plan in one job and 11 of 15 in the other, the same on both sides. The others switched between plans by chance.
-- **Denmark:** 18 of 28 always had the same plan. The other 10 had two to five plans each, most of them on both sides but not equally often.
-- **Durham** (141 routes, 182 with the patch): 17 of 24 always had the same plan. The other 7 had another plan with the patch every time.
+- **Slovakia** (the same routes on both sides): 13 of 15 queries always had one plan in one job and 11 of 15 in the other, the same on both sides. The others switched between plans by chance.
+- **Denmark:** 19 of 28 always had the same plan. The other 9 had two to five plans each. In two of them, the most common plan wasn't the same on both sides.
+- **Durham** (141 routes, 182 with the patch): 17 of 24 always had the same plan. The other 7 always had another plan with the patch.
 - **Germany:** 13 of 29 always had the same plan in one job and 12 of 29 in the other. Of the rest, nearly all switched between two to four plans on both sides. The z14 query for roads in the tile without such a trail always had another plan with the patch in one job, because PostgreSQL read `osm_landcovers`, which isn't part of the change, by another index. In the other job, both sides nearly always had the same plan.
 
 The plans are in the `-plans.txt` and `-shapes.txt` files in [results](results).
 
-**Swapping.** None of the runs swapped.
+**Swapping.** `dataset.sh` prints how many pages were swapped. There were none for Durham, Denmark and Slovakia. Germany's two complete runs swapped a little during the imports (17,126 and 34,016 pages in all) and wrote nothing to swap while tiles were timed. Germany's import times are therefore from two other jobs with swap turned off, and `maintenance_work_mem` at 256 MB instead of 1 GB so that memory was enough.
+
+### Germany's jobs
+
+One runner can't do everything for Germany within GitHub's six hours, so the results come from several jobs:
+
+| Results | Contents |
+| --- | --- |
+| [germany-1](results/germany-1/germany.txt), [germany-2](results/germany-2/germany.txt) | Tables, plans, tiles and tile times |
+| [germany-members](results/germany-members/germany.txt) | Every route member, from the route relations alone |
+| [germany-imports-1](results/germany-imports-1/germany.txt), [germany-imports-2](results/germany-imports-2/germany.txt) | Import times without swapping, and tables |
+| [germany-repeat](results/germany-repeat/germany.txt) | What varies between imports with the same mapping |
+
+Three of these long jobs ran with slightly older scripts and were marked as failed, for reasons that aren't about the change. The current scripts check each of them:
+
+- `germany-1` and `germany-2` list three relations that weren't imported although the extract has all their ways. With `-limitto`, the importer also skips a relation if the extract lacks its *first* node or way. Upstream skips the same three.
+- `germany-1` and `germany-imports-1` have a difference in `osm_pois`, and the latter one row fewer in `osm_landcovers_gen0`. Both vary between imports with the same mapping: see [Everything else](#everything-else).
+- `germany-1` reports a geometry that changed when rows were doubled or reversed. That check included members that are relations. The importer gives those an empty geometry, which the renderer's queries never match. `germany-members` leaves them out.
 
 ### Pictures
 
@@ -144,6 +170,7 @@ scripts/dataset.sh durham 5 base 60 30 split old
 | [count.py](scripts/count.py) | Counts the relations with lists in OpenStreetMap |
 | [compare.py](scripts/compare.py) | Compares every table of two databases, and checks every route relation of an extract against its tags |
 | [dataset.sh](scripts/dataset.sh) | Runs everything for one extract |
+| [repeat.sh](scripts/repeat.sh) | Imports the multipolygons of an extract several times with the same mapping, to see what varies |
 | [render.py](scripts/render.py) | Compares tiles and exports byte for byte, saves query plans, and takes the timings |
 
 The renderer runs without shading, contours, coastlines and country borders, which don't come from the OSM import, so the sea is white. [stubs.sql](scripts/stubs.sql) stands in for the last two.

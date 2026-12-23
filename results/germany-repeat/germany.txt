@@ -1,0 +1,103 @@
+[2026-12-23T02:33:59Z] 0:00:36 [step] Finished: Imposm in 36.944501463s
+
+## Import 2 against import 1
+1 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area -0.00019%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area -0.00003%
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00010%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area +0.00004%
+
+## Import 3 against import 1
+0 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area +0.00012%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area -0.00003%
+osm_pois: 85020 -> 85020 rows
+  1 rows only in the first, 1 only in the second
+  osm_id -100000000020433244: geometry POINT(1159314.6746202884 7029368.104638591) -> POINT(1159315.7663112446 7029356.938852735)
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00092%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area -0.00020%
+
+## Import 4 against import 1
+1 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area -0.00008%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area -0.00002%
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00092%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area -0.00022%
+
+## Import 5 against import 1
+1 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area +0.00004%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area +0.00000%
+osm_waterareas_gen0: 1620 -> 1620 rows, total area -0.00038%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area -0.00019%
+
+## Import 6 against import 1
+1 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area -0.00037%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area -0.00001%
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00104%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area -0.00023%
+
+## Import 7 against import 1
+0 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area -0.00031%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area +0.00002%
+osm_pois: 85020 -> 85020 rows
+  1 rows only in the first, 1 only in the second
+  osm_id -100000000020433244: geometry POINT(1159314.6746202884 7029368.104638591) -> POINT(1159315.7663112446 7029356.938852735)
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00010%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area +0.00004%
+
+## Import 8 against import 1
+0 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area -0.00029%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area -0.00003%
+osm_pois: 85020 -> 85020 rows
+  1 rows only in the first, 1 only in the second
+  osm_id -100000000020433244: geometry POINT(1159314.6746202884 7029368.104638591) -> POINT(1159315.7663112446 7029356.938852735)
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00020%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area +0.00007%
+
+## Import 9 against import 1
+1 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area -0.00001%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area +0.00001%
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00102%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area -0.00023%
+
+## Import 10 against import 1
+0 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60485 rows, total area -0.00018%
+  osm_id -100000000012743696: 1 -> 0 rows; 503090.6 -> 497732.6 m² before this simplification, and the limit is 500000
+osm_landcovers_gen1: 162953 -> 162953 rows, total area -0.00002%
+osm_pois: 85020 -> 85020 rows
+  1 rows only in the first, 1 only in the second
+  osm_id -100000000020433244: geometry POINT(1159314.6746202884 7029368.104638591) -> POINT(1159315.7663112446 7029356.938852735)
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00095%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area -0.00022%
+
+## Import 11 against import 1
+1 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area -0.00010%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area -0.00004%
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00111%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area -0.00017%
+
+## Import 12 against import 1
+1 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area +0.00013%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area -0.00003%
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00104%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area -0.00022%
+
+## Import 13 against import 1
+0 of 7 tables identical, 2 more with the rings in another order: osm_landcovers, osm_waterareas; 988924 rows in all tables upstream
+osm_landcovers_gen0: 60486 -> 60486 rows, total area -0.00008%
+osm_landcovers_gen1: 162953 -> 162953 rows, total area -0.00004%
+osm_pois: 85020 -> 85020 rows
+  1 rows only in the first, 1 only in the second
+  osm_id -100000000020433244: geometry POINT(1159314.6746202884 7029368.104638591) -> POINT(1159315.7663112446 7029356.938852735)
+osm_waterareas_gen0: 1620 -> 1620 rows, total area +0.00104%
+osm_waterareas_gen1: 8341 -> 8341 rows, total area -0.00026%
+
+0 of 12 differ in another way than compare.py expects
