@@ -59,9 +59,17 @@ after touching every relation:
 after the edits:
 27 of 31 tables identical, 0 more with the rings in another order; 359 rows in all tables upstream
 osm_route_members: 66 -> 53 rows
+  13 rows only in the first, 0 only in the second
 osm_route_members_gen0: 66 -> 53 rows
+  13 rows only in the first, 0 only in the second
 osm_route_members_gen1: 66 -> 53 rows
+  13 rows only in the first, 0 only in the second
 osm_routes: 90 -> 63 rows
+  31 rows only in the first, 4 only in the second
+  osm_id -100000000000000303: osm_id -100000000000000303 -> -100000000000001010; name Trail 2 -> Trail 9; ref 2 -> 9; osmc:symbol green:white:green_bar -> ; network ncn -> lcn;iwn; type mtb -> hiking
+  osm_id -100000000000000303: osm_id -100000000000000303 -> -100000000000002121; name Trail 2 -> Trail 20; ref 2 -> 20; osmc:symbol green:white:green_bar -> red:white:red_bar; network nwn -> lcn;ncn; type hiking -> bicycle
+  osm_id -100000000000000404: osm_id -100000000000000404 -> -100000000000002222; name Trail 3 -> Trail 21; ref 3 -> 21; colour yellow -> blue; network rcn -> rwn;iwn; type bicycle -> hiking
+  osm_id -100000000000000404: osm_id -100000000000000404 -> -100000000000002323; name Trail 3 -> Trail 22; ref 3 -> 22; colour yellow -> ; osmc:symbol  -> green:white:green_bar; network rwn -> rwn;lwn; type foot -> hiking
 after touching every relation:
 31 of 31 tables identical, 0 more with the rings in another order; 359 rows in all tables upstream
 
