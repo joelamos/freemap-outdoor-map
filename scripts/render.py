@@ -194,9 +194,11 @@ def members(db, port, a, b, which):
         found["legend labels"] = dict(capture(lambda: exported(port, db, "48.7,19.1", 14), 14))["legend"]
     skip = "SELECT 0::bigint AS member" if which == "all" else f"SELECT DISTINCT member FROM {b}.osm_route_members WHERE osm_id = ANY ('{{{','.join(map(str, LIST_IDS))}}}'::bigint[])"
     failed = 0
+    # Every tile at once: without the bounds. They also leave out members that are relations,
+    # as imposm gives those an empty geometry.
     for name, statement in found.items():
         inner = re.search(r"FROM \(\s*SELECT(.*GROUP BY\s+member)\s*\) AS aaa", statement, re.S)[1]
-        inner, n = re.subn(r"geometry && ST_Expand\(ST_MakeEnvelope\(.*?3857\), [^)]*\)", "member NOT IN (SELECT member FROM skip)", inner, flags=re.S)
+        inner, n = re.subn(r"geometry && ST_Expand\(ST_MakeEnvelope\(.*?3857\), [^)]*\)", "NOT ST_IsEmpty(geometry) AND member NOT IN (SELECT member FROM skip)", inner, flags=re.S)
         assert n == 1, inner
         of = {s: "SELECT member," + re.sub(r"\bosm_route(s|_members(_gen[01])?)\b", rf"{s}.\g<0>", inner) for s in (a, b)}
         # `member` holds node and way ids. Where a node and a way with the same id are both route

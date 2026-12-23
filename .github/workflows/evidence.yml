@@ -84,7 +84,9 @@ jobs:
           scripts/up.sh
       - run: |
           set -o pipefail; git log -1 --format='scripts at %H'
-          if [ -n "${{ matrix.dataset }}" ]; then
+          if [ -n "${{ matrix.pois }}" ]; then
+            scripts/pois.sh ${{ matrix.dataset }} ${{ matrix.pois }} 2>&1 | tee "out/${{ matrix.dataset }}.txt"
+          elif [ -n "${{ matrix.dataset }}" ]; then
             scripts/dataset.sh ${{ matrix.dataset }} ${{ matrix.args }} 2>&1 | tee "out/${{ matrix.dataset }}.txt"
           else
             scripts/fixture.sh 2>&1 | tee out/fixture.txt
@@ -152,4 +154,26 @@ jobs:
         include:
           - { dataset: germany, path: europe/germany, args: "1 base 0 0 imports", maintenance: 256MB, suffix: -imports-1 }
           - { dataset: germany, path: europe/germany, args: "1 patch 0 0 imports", maintenance: 256MB, suffix: -imports-2 }
+    steps: *steps
+
+  # The renderer's queries over every member, from the route relations alone.
+  members:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'members')
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      matrix:
+        include:
+          - { dataset: germany, path: europe/germany, args: "1 base 0 0 split members", suffix: -members }
+    steps: *steps
+
+  # The same mapping several times, for what varies between imports.
+  pois:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'pois')
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      matrix:
+        include:
+          - { dataset: germany, path: europe/germany, pois: 6, suffix: -pois }
     steps: *steps

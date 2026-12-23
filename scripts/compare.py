@@ -49,6 +49,20 @@ for t in tables:
 print(f"{same} of {len(tables)} tables identical, {len(normalized)} more with the rings in another order{': ' if normalized else ''}{', '.join(normalized)}; {total} rows in all tables upstream")
 
 
+def show(t, limit=5):
+    """Print rows of `t` that only one side has, column by column."""
+    names = [c for c, in query(base, f"SELECT attname FROM pg_attribute WHERE attrelid = 'public.{t}'::regclass AND attnum > 0 AND NOT attisdropped AND attname <> 'id' ORDER BY attnum")]
+    cols = columns(base, t, True)
+    sums = [dict(query(db, f"SELECT abs(osm_id) % 100003, sum(hashtextextended(ROW({cols})::text, 0)::numeric) FROM {t} GROUP BY 1")) for db in (base, patch)]
+    off = [k for k in sums[0].keys() | sums[1].keys() if sums[0].get(k) != sums[1].get(k)]
+    text = ",".join(f"ST_AsText({c}, 15)" if c.startswith("ST_") else f"{c}::text" for c in re.split(r",(?![^(]*\))", cols))
+    a, b = (Counter(query(db, f"SELECT {text} FROM {t} WHERE abs(osm_id) % 100003 = ANY(%s)", (off[:1000],))) for db in (base, patch))
+    pairs = list(zip(sorted((a - b).elements(), key=str), sorted((b - a).elements(), key=str)))
+    print(f"  {len(off)} groups of rows differ; {sum((a - b).values())} rows only in the first, {sum((b - a).values())} only in the second")
+    for x, y in pairs[:limit]:
+        print(f"  osm_id {x[names.index('osm_id')]}: " + "; ".join(f"{n} {str(u)[:150]} -> {str(v)[:150]}" for n, u, v in zip(names, x, y) if u != v))
+
+
 def simplified(t, na, nb):
     """Whether `t` holds simplified polygons that differ by a hair: simplifying keeps the
     first point of a ring, so a ring that starts elsewhere gives another shape."""
@@ -65,6 +79,7 @@ if not opl:
             bad += not simplified(t, na, nb)
         else:
             print(f"{t}: {na} -> {nb} rows")
+            show(t)
             bad += 1
     sys.exit(bool(bad))
 
@@ -78,6 +93,7 @@ for t, cols, na, nb in differ:
         continue
     if not t.startswith("osm_route"):
         print(f"{t}: {na} -> {nb} rows")
+        show(t)
         bad += 1
         continue
     each = f"SELECT osm_id, count(*), sum(hashtextextended(ROW({cols})::text, 0)::numeric) FROM {t} GROUP BY 1"

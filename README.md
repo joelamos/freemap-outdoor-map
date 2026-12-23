@@ -59,7 +59,7 @@ On the made-up relations, a diff that adds, edits and removes lists gives the sa
 
 New and edited relations with lists appear as soon as `imposm run` uses the new mapping. A re-import adds the existing ones.
 
-As an experiment, one change file with only those relations also gave the same tables as a new import (to 10 cm), in 0.6 s for Durham and 1.4 s for Denmark. It was only tested with the same extract that the database was made from, not on a database that `imposm run` had kept up to date:
+As an experiment, one change file with only those relations also gave the same tables as a new import (to 10 cm), in 0.5 s for Durham and 1.4 s for Denmark. It was only tested with the same extract that the database was made from, not on a database that `imposm run` had kept up to date:
 
 ```sh
 osmium tags-filter -R extract.osm.pbf r/type=route -o routes.osm.pbf
