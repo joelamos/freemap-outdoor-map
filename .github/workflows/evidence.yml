@@ -175,5 +175,5 @@ jobs:
     strategy:
       matrix:
         include:
-          - { dataset: germany, path: europe/germany, pois: 6, suffix: -pois }
+          - { dataset: germany, path: europe/germany, pois: 20, suffix: -pois }
     steps: *steps

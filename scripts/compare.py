@@ -56,7 +56,7 @@ def show(t, limit=5):
     sums = [dict(query(db, f"SELECT abs(osm_id) % 100003, sum(hashtextextended(ROW({cols})::text, 0)::numeric) FROM {t} GROUP BY 1")) for db in (base, patch)]
     off = [k for k in sums[0].keys() | sums[1].keys() if sums[0].get(k) != sums[1].get(k)]
     text = ",".join(f"ST_AsText({c}, 15)" if c.startswith("ST_") else f"{c}::text" for c in re.split(r",(?![^(]*\))", cols))
-    a, b = (Counter(query(db, f"SELECT {text} FROM {t} WHERE abs(osm_id) % 100003 = ANY(%s)", (off[:1000],))) for db in (base, patch))
+    a, b = (Counter(query(db, f"SELECT {text} FROM {t} WHERE abs(osm_id) %% 100003 = ANY(%s)", (off[:1000],))) for db in (base, patch))
     pairs = list(zip(sorted((a - b).elements(), key=str), sorted((b - a).elements(), key=str)))
     print(f"  {len(off)} groups of rows differ; {sum((a - b).values())} rows only in the first, {sum((b - a).values())} only in the second")
     for x, y in pairs[:limit]:
