@@ -14,9 +14,11 @@ Each relation with lists was replaced by the equivalent separate relations, one 
 
 | Extract | Relations with lists | Members compared | Different | Tile pairs | Different |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Durham | 17 | 4,331 | 0 | 548 | z12 base map only |
+| Durham | 17 | 4,329 | 0 | 548 | z12 base map only |
 | Denmark | 4 | 80,841 | 0 | 1,024 | z12 base map only |
-| Germany | GER_L | GER_M | GER | GER_T | GER |
+| Germany | 34 | 1,986,346 | 0\* | 1,810 | z12 base map only |
+
+\* At z11, one of them had the same colours, offsets and labels but another geometry, for a reason that has nothing to do with lists: see [Repeated values](#repeated-values).
 
 [Made-up relations](results/fixture.txt) cover 26 kinds of list, such as spaces, empty, repeated and unknown values in any order, and 45 single values, some with stray spaces. All 71 pass with the patch. With the upstream mapping, 24 of them fail.
 
@@ -30,9 +32,9 @@ A list differs from separate relations in two ways:
 | Extract | Members outside those relations | Different | Tile pairs away from them | Different |
 | --- | ---: | ---: | ---: | ---: |
 | Slovakia (no relations with lists) | 100,228 | 0 | 4,652 | 0 |
-| Durham | 3,994 | 0 | 304 | 0 |
+| Durham | 3,992 | 0 | 304 | 0 |
 | Denmark | 80,429 | 0 | 1,666 | 0 |
-| Germany | GER_O | GER | GER_C | GER |
+| Germany | 1,984,826 | 0 | 3,616 | 0 |
 
 All other tables have the same rows, apart from differences that two imports with the *same* mapping have too:
 
@@ -47,7 +49,7 @@ The renderer's own tests, `clippy` and `fmt` give the same results on both commi
 
 The importer keeps a repeated value, so `route=foot;bicycle;foot` gives two identical `foot` rows in `osm_routes`. The planet had none on 22 December 2026 ([counts](results/counts.txt)). As a test, *every* row of `osm_routes` was doubled. All members kept their colours, offsets and labels, and all sampled tiles and map exports with a legend stayed the same. The queries remove duplicates with `uniq`, `GROUP BY`, `DISTINCT ON` or `LIMIT 1`.
 
-In Germany, doubling the rows changed which *geometry* PostgreSQL selected for TWICE member ids. Each of them is both a node and a way in some route. The queries group by the bare id and take the first geometry in the group, so the result depends on the row order. Storing the original rows in reverse order, without duplicates, changes that choice for REVERSED ids too. The comparison only lets such a difference through if both sides have the same geometries to choose from ([render.py](scripts/render.py), `members`).
+In Germany, doubling the rows changed which *geometry* PostgreSQL selected for two member ids at z11. Each of them is both a node and a way in some route, like 15 other ids there. The queries group by the bare id and take the first geometry in the group, so the result depends on the order in which rows are read. Storing the original rows in reverse order, without duplicates, changes that choice for 16 of the 17 ids at z12 and above. The comparison only lets such a difference through if both sides have the same geometries to choose from ([render.py](scripts/render.py), `members`).
 
 ### Diff updates
 
@@ -79,14 +81,14 @@ COSTTABLE
 
 For tiles, one database holds both sets of route tables, and PostgreSQL chooses its own plans. "With such a trail" is the tile with the most vertices of relations with lists, "without" the tile where the most route members start, away from those relations. Tiles were also timed from the two complete databases, where a plan for another table can differ by chance as well.
 
-A tile with such a trail has more to draw. Against *separate relations* for the same trail, it takes between 0.8% less and 0.4% more in Denmark, and SEPGER in Germany. That comparison uses the controlled ordering described above, with its restrictions on plans.
+A tile with such a trail has more to draw. Against *separate relations* for the same trail, it takes between 0.8% less and 0.4% more in Denmark, and between 0.7% less and 1.0% more in Germany, except for one z13 tile that took 18% less. That comparison uses the controlled ordering described above, with its restrictions on plans.
 
 **Query plans.** On both sides, every query finds roads and route members through the same spatial and membership indexes. The rest of a plan isn't always the same: PostgreSQL may read the small `osm_routes` table whole or by another index, scan an index directly or through a bitmap, or group rows another way. It decides from estimates, which change with the number of routes and with the random sample that `ANALYZE` takes. Each query was therefore planned after 20 runs of `ANALYZE` on each side:
 
 - **Slovakia** (the same routes on both sides): 12 of 15 queries always had one plan in one job and 11 of 15 in the other, the same on both sides. The others switched between plans by chance.
 - **Denmark:** 18 of 28 always had the same plan. The other 10 had two to five plans each, most of them on both sides but not equally often.
 - **Durham** (141 routes, 182 with the patch): 17 of 24 always had the same plan. The other 7 had another plan with the patch every time.
-- **Germany:** PLANGER
+- **Germany:** 13 of 29 always had the same plan in one job and 12 of 29 in the other. Of the rest, nearly all switched between two to four plans on both sides. The z14 query for roads in the tile without such a trail always had another plan with the patch in one job, because PostgreSQL read `osm_landcovers`, which isn't part of the change, by another index. In the other job, both sides nearly always had the same plan.
 
 The plans are in the `-plans.txt` and `-shapes.txt` files in [results](results).
 

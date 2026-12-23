@@ -84,8 +84,8 @@ jobs:
           scripts/up.sh
       - run: |
           set -o pipefail; git log -1 --format='scripts at %H'
-          if [ -n "${{ matrix.pois }}" ]; then
-            scripts/pois.sh ${{ matrix.dataset }} ${{ matrix.pois }} 2>&1 | tee "out/${{ matrix.dataset }}.txt"
+          if [ -n "${{ matrix.repeat }}" ]; then
+            scripts/repeat.sh ${{ matrix.dataset }} ${{ matrix.repeat }} 2>&1 | tee "out/${{ matrix.dataset }}.txt"
           elif [ -n "${{ matrix.dataset }}" ]; then
             scripts/dataset.sh ${{ matrix.dataset }} ${{ matrix.args }} 2>&1 | tee "out/${{ matrix.dataset }}.txt"
           else
@@ -168,12 +168,12 @@ jobs:
     steps: *steps
 
   # The same mapping several times, for what varies between imports.
-  pois:
+  repeat:
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'pois')
+    if: contains(needs.plan.outputs.jobs, 'repeat')
     runs-on: ubuntu-24.04-arm
     strategy:
       matrix:
         include:
-          - { dataset: germany, path: europe/germany, pois: 20, suffix: -pois }
+          - { dataset: germany, path: europe/germany, repeat: 13, suffix: -repeat }
     steps: *steps

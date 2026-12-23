@@ -1,0 +1,74 @@
+
+## Extract
+2026-12-21T21:22:51Z
+34 relations with lists: [(('horse;carriage', 'rhn'), 10), (('hiking;cycling', 'lwn;lcn'), 4), (('foot;bicycle', None), 3), (('nordic_walking;hiking', 'Nordic-Walking-Park Dammer Berge'), 3), (('bicycle;hiking', 'lcn;lwn'), 2), (('bicycle;hiking', 'lcn'), 2), (('hiking;running', None), 1), (('bicycle;foot', None), 1), (('bicycle', 'lcn;lwn'), 1), (('bicycle;inline_skates;hiking', 'lcn'), 1), (('horse;carriage', None), 1), (('hiking;foot;bicycle', None), 1)]
+relations that start with a node: 65871 such nodes, 64996 of them in the extract
+
+## Imports, alternating
+germany_base import: 291.42 s wall, 678.16 s user, 2060 MiB peak
+  disk used, free:   42G  103G
+  pages swapped in, out since boot: 0 0 
+germany_patch import: 296.69 s wall, 662.18 s user, 2038 MiB peak
+  disk used, free:   47G   98G
+  pages swapped in, out since boot: 0 0 
+base wall median 291.4 [291.4-291.4] s; user median 678.2 [678.2-678.2] s; peak memory median 2060.0 [2060.0-2060.0] MiB; 1 runs
+patch wall median 296.7 [296.7-296.7] s; user median 662.2 [662.2-662.2] s; peak memory median 2038.0 [2038.0-2038.0] MiB; 1 runs
+
+## Size
+base: database 5300172467 B, route tables 2839371776 B, 113280 routes, 3925732 members
+patch: database 5300385459 B, route tables 2839543808 B, 113325 routes, 3927273 members
+
+## Tables
+26 of 31 tables identical, 1 more with the rings in another order: osm_landcovers; 19035999 rows in all tables upstream
+115469 relations with a single mapped route value, 34 with a list
+osm_route_members: 3925732 -> 3927273 rows; 32 relations differ, 0 of them without a list
+osm_route_members_gen0: 3925732 -> 3927273 rows; 32 relations differ, 0 of them without a list
+osm_route_members_gen1: 3925732 -> 3927273 rows; 32 relations differ, 0 of them without a list
+osm_routes: 113280 -> 113325 rows; 33 relations differ, 0 of them without a list
+113325 route rows checked against the tags, 0 wrong
+2190 relations not imported (1 with a list), 0 of them although the extract has their ways and first member
+osm_route_members: 1499 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+osm_route_members_gen1: 1499 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+osm_route_members_gen0: 1499 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
+
+## Upstream against patch: every member outside relations with lists, and tiles away from them
+z9 marking     117619 members, identical
+z10 marking    303327 members, identical
+z11 marking    990904 members, identical
+z12+ marking   1984826 members, identical
+z14+ labels    1984826 members, identical
+legend labels  1984826 members, identical
+
+## Separate relations (upstream mapping) against lists (patch): every member, tiles and time
+germany_split import: 288.34 s wall, 660.31 s user, 1978 MiB peak
+  disk used, free:   66G   79G
+  pages swapped in, out since boot: 0 42 
+z9 marking     117655 members, identical
+z10 marking    303414 members, identical
+z11 marking    991374 members, 1 with the same routes and labels, but the other of the two geometries of a node and a way that share an id (32956346)
+z12+ marking   1986346 members, identical
+z14+ labels    1986346 members, identical
+legend labels  1986346 members, identical
+  pages swapped in, out since boot: 0 42 
+
+## Every osm_routes row twice against once: every member, tiles and exports with a legend
+  rows  | distinct_routes 
+--------+-----------------
+ 226650 |          113325
+(1 row)
+
+z9 marking     117655 members, identical
+z10 marking    303414 members, identical
+z11 marking    991374 members, 2 with the same routes and labels, but the other of the two geometries of a node and a way that share an id (31148265 1078999851)
+z12+ marking   1986346 members, identical
+z14+ labels    1986346 members, identical
+legend labels  1986346 members, identical
+
+## Control: the same rows once, stored in reverse order
+ids that are both a node and a way in a route: 17
+z9 marking     117655 members, identical
+z10 marking    303414 members, identical
+z11 marking    991374 members, 2 with the same routes and labels, but the other of the two geometries of a node and a way that share an id (31148265 620135959)
+z12+ marking   1986346 members, 16 with the same routes and labels, but the other of the two geometries of a node and a way that share an id (27290854 31148265 32049183 32956346 61317952)
+z14+ labels    1986346 members, 16 with the same routes and labels, but the other of the two geometries of a node and a way that share an id (27290854 31148265 32049183 32956346 61317952)
+legend labels  1986346 members, 16 with the same routes and labels, but the other of the two geometries of a node and a way that share an id (27290854 31148265 32049183 32956346 61317952)
