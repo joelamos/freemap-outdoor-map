@@ -54,6 +54,11 @@ after the edits:
 31 of 31 tables identical, 0 more with the rings in another order; 359 rows in all tables upstream
 after touching every relation:
 31 of 31 tables identical, 0 more with the rings in another order; 359 rows in all tables upstream
+with one member moved by 1 m, which has to fail:
+30 of 31 tables identical, 0 more with the rings in another order; 359 rows in all tables upstream
+osm_route_members: 66 -> 66 rows
+  1 rows only in the first, 1 only in the second
+  osm_id -100000000000000707: geometry LINESTRING(2126202.3000000003 6226134.4,2127315.5 6226218.7,2128428.7 6226134.4) -> LINESTRING(2126203.3000000003 6226134.4,2127316.5 6226218.7,2128429.7 6226134.4)
 
 ## A database imported with the upstream mapping, updated with the new one
 after the edits:
