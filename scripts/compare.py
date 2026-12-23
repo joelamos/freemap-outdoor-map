@@ -49,10 +49,11 @@ for t in tables:
 print(f"{same} of {len(tables)} tables identical, {len(normalized)} more with the rings in another order{': ' if normalized else ''}{', '.join(normalized)}; {total} rows in all tables upstream")
 
 
-def only_rings(t, limit=5):
+def only_points(t, limit=5):
     """Print rows of `t` that only one side has, column by column. Whether they're all
-    multipolygons that differ in nothing but the point or the area worked out from them:
-    the importer adds their polygons in random order, and both can depend on it."""
+    points on multipolygons in osm_pois that differ in nothing but their place: the importer
+    adds the polygons of a multipolygon in random order, and the point can depend on it
+    (see repeat.sh). Nothing else may differ."""
     names = [c for c, in query(base, f"SELECT attname FROM pg_attribute WHERE attrelid = 'public.{t}'::regclass AND attnum > 0 AND NOT attisdropped AND attname <> 'id' ORDER BY attnum")]
     cols = columns(base, t, True)
     sums = [dict(query(db, f"SELECT abs(osm_id) % 100003, sum(hashtextextended(ROW({cols})::text, 0)::numeric) FROM {t} GROUP BY 1")) for db in (base, patch)]
@@ -64,28 +65,32 @@ def only_rings(t, limit=5):
     print(f"  {counts[0]} rows only in the first, {counts[1]} only in the second")
     for x, y in pairs[:limit]:
         print(f"  osm_id {x[names.index('osm_id')]}: " + "; ".join(f"{n} {str(u)[:150]} -> {str(v)[:150]}" for n, u, v in zip(names, x, y) if u != v))
-    return len(off) <= 1000 and counts[0] == counts[1] and all(
-        int(x[names.index("osm_id")]) <= OFFSET and {n for n, u, v in zip(names, x, y) if u != v} <= {"geometry", "area"} for x, y in pairs)
+    return t == "osm_pois" and len(off) <= 1000 and counts[0] == counts[1] and all(
+        int(x[names.index("osm_id")]) <= OFFSET and {n for n, u, v in zip(names, x, y) if u != v} == {"geometry"} for x, y in pairs)
 
 
 LIMITS = {"gen1": ("", 50000), "gen0": ("_gen1", 500000)}  # source and smallest area in mapping.yaml
 
 
 def simplified(t, na, nb):
-    """Whether `t` holds simplified polygons that differ by a hair: simplifying keeps the
-    first point of a ring, so a ring that starts elsewhere gives another shape. A polygon
-    may only be missing on one side if the shape it was simplified from is at the limit."""
-    areas = [query(db, f"SELECT coalesce(sum(ST_Area(geometry)), 0) FROM {t}")[0][0] for db in (base, patch)]
-    print(f"{t}: {na} -> {nb} rows, total area {(areas[1] / areas[0] - 1) * 100 if areas[0] else 0:+.5f}%")
-    each = [Counter(i for i, in query(db, f"SELECT osm_id FROM {t}")) for db in (base, patch)] if na != nb else [Counter()] * 2
+    """Whether `t` holds the same simplified polygons, apart from multipolygons: simplifying
+    keeps the first point of a ring, so a ring that starts elsewhere gives another shape.
+    Polygons from single ways must be identical. The multipolygons must be the same ones,
+    with the same total area within 0.01%. One may only be missing on one side if the shape
+    it was simplified from is at the size limit. See repeat.sh for how much this varies."""
+    rows = f"SELECT count(*), coalesce(sum(hashtextextended(ROW({columns(base, t)})::text, 0)::numeric), 0) FROM {t} WHERE osm_id > {OFFSET}"
+    ways = [query(db, rows)[0] for db in (base, patch)]
+    areas = [query(db, f"SELECT coalesce(sum(ST_Area(geometry)), 0) FROM {t} WHERE osm_id <= {OFFSET}")[0][0] for db in (base, patch)]
+    print(f"{t}: {na} -> {nb} rows; {ways[0][0]} from single ways, {'identical' if ways[0] == ways[1] else 'DIFFERENT'}; total area of the others {(areas[1] / areas[0] - 1) * 100 if areas[0] else 0:+.5f}%")
+    ids = [Counter(dict(query(db, f"SELECT osm_id, count(*) FROM {t} WHERE osm_id <= {OFFSET} GROUP BY 1"))) for db in (base, patch)]
     source, smallest = LIMITS[t[-4:]]
-    fine = True
-    for i in sorted(((each[0] - each[1]) + (each[1] - each[0])).keys()):
+    fine = ways[0] == ways[1]
+    for i in sorted(((ids[0] - ids[1]) + (ids[1] - ids[0])).keys()):
         near = [min((a for a, in query(db, f"SELECT ST_Area(geometry) FROM {t[:-5]}{source} WHERE osm_id = %s", (i,))), key=lambda a: abs(a - smallest), default=0) for db in (base, patch)]
         fine &= all(abs(a / smallest - 1) < 1e-2 for a in near) and (near[0] > smallest) != (near[1] > smallest)
-        print(f"  osm_id {i}: {each[0][i]} -> {each[1][i]} rows; {near[0]:.1f} -> {near[1]:.1f} m² before this simplification, and the limit is {smallest}")
+        print(f"  osm_id {i}: {ids[0][i]} -> {ids[1][i]} rows; {near[0]:.1f} -> {near[1]:.1f} m² before this simplification, and the limit is {smallest}")
         for side, a in enumerate(near):
-            areas[side] -= a if each[side][i] > each[1 - side][i] else 0
+            areas[side] -= a if ids[side][i] > ids[1 - side][i] else 0
     return fine and abs(areas[1] - areas[0]) <= areas[0] * 1e-4
 
 
@@ -97,7 +102,7 @@ if not opl:
             bad += not simplified(t, na, nb)
         else:
             print(f"{t}: {na} -> {nb} rows")
-            bad += not only_rings(t)
+            bad += not only_points(t)
     sys.exit(bool(bad))
 
 tags = {i: t for i, t, _, _ in relations(opl)}
@@ -110,7 +115,7 @@ for t, cols, na, nb in differ:
         continue
     if not t.startswith("osm_route"):
         print(f"{t}: {na} -> {nb} rows")
-        bad += not only_rings(t)
+        bad += not only_points(t)
         continue
     each = f"SELECT osm_id, count(*), sum(hashtextextended(ROW({cols})::text, 0)::numeric) FROM {t} GROUP BY 1"
     a, b = ({OFFSET - i: rest for i, *rest in query(db, each)} for db in (base, patch))

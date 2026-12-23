@@ -129,6 +129,7 @@ jobs:
           - { dataset: slovakia, path: europe/slovakia, args: "4 patch 50 40", suffix: -2 }
     steps: *steps
 
+  # Without swap, and with less memory for building indexes so that the rest is enough.
   germany:
     needs: plan
     if: contains(needs.plan.outputs.jobs, 'germany')
@@ -138,33 +139,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { dataset: germany, path: europe/germany, args: "1 base 200 40 split", suffix: -1 }
-          - { dataset: germany, path: europe/germany, args: "1 patch 100 40", suffix: -2 }
-    steps: *steps
-
-  # Germany's imports without any swap, and with less memory for building indexes to make up for it.
-  imports:
-    needs: plan
-    if: contains(needs.plan.outputs.jobs, 'imports')
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 360
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { dataset: germany, path: europe/germany, args: "1 base 0 0 imports", maintenance: 256MB, suffix: -imports-1 }
-          - { dataset: germany, path: europe/germany, args: "1 patch 0 0 imports", maintenance: 256MB, suffix: -imports-2 }
-    steps: *steps
-
-  # The renderer's queries over every member, from the route relations alone.
-  members:
-    needs: plan
-    if: contains(needs.plan.outputs.jobs, 'members')
-    runs-on: ubuntu-24.04-arm
-    strategy:
-      matrix:
-        include:
-          - { dataset: germany, path: europe/germany, args: "1 base 0 0 split members", suffix: -members }
+          - { dataset: germany, path: europe/germany, args: "1 base 200 40 split", maintenance: 256MB, suffix: -1 }
+          - { dataset: germany, path: europe/germany, args: "1 patch 100 40", maintenance: 256MB, suffix: -2 }
     steps: *steps
 
   # The same mapping several times, for what varies between imports.

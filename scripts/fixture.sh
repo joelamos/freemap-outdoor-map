@@ -32,6 +32,8 @@ echo; echo "## Diff updates against a fresh import of the same data (patch)"
 import diffed patch lists; import fresh patch edited
 update diffed $patch edits; echo "after the edits:"; check python3 scripts/compare.py --round fresh diffed
 update diffed $patch touches; echo "after touching every relation:"; check python3 scripts/compare.py --round fresh diffed
+db psql -qd diffed -c "UPDATE osm_route_members SET geometry = ST_Translate(geometry, 1, 0) WHERE id = (SELECT min(id) FROM osm_route_members)"
+echo "with one member moved by 1 m, which has to fail:"; python3 scripts/compare.py --round fresh diffed && failed=1
 
 echo; echo "## A database imported with the upstream mapping, updated with the new one"
 import existing base lists; update existing $patch edits
