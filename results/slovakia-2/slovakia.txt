@@ -5,42 +5,42 @@
 relations that start with a node: 2719 such nodes, 2518 of them in the extract
 
 ## Imports, alternating
-slovakia_patch import: 176.49 s wall, 371.52 s user, 1504 MiB peak
-  disk used, free:   44G  102G
+slovakia_patch import: 180.94 s wall, 384.89 s user, 1570 MiB peak
+  disk used, free:   44G  101G
   pages swapped in, out since boot: 0 0 
-slovakia_base import: 180.43 s wall, 378.98 s user, 1409 MiB peak
+slovakia_base import: 188.41 s wall, 387.27 s user, 1480 MiB peak
   disk used, free:   46G   99G
   pages swapped in, out since boot: 0 0 
-slovakia_base import: 180.37 s wall, 384.11 s user, 1507 MiB peak
+slovakia_base import: 180.07 s wall, 387.86 s user, 1578 MiB peak
   disk used, free:   46G   99G
   pages swapped in, out since boot: 0 0 
-slovakia_patch import: 178.76 s wall, 385.70 s user, 1355 MiB peak
+slovakia_patch import: 182.74 s wall, 386.74 s user, 1492 MiB peak
   disk used, free:   46G   99G
   pages swapped in, out since boot: 0 0 
-slovakia_patch import: 178.30 s wall, 386.31 s user, 1441 MiB peak
+slovakia_patch import: 181.99 s wall, 393.50 s user, 1355 MiB peak
   disk used, free:   46G   99G
   pages swapped in, out since boot: 0 0 
-slovakia_base import: 174.12 s wall, 370.55 s user, 1505 MiB peak
+slovakia_base import: 183.04 s wall, 394.53 s user, 1421 MiB peak
   disk used, free:   46G   99G
   pages swapped in, out since boot: 0 0 
-slovakia_base import: 172.43 s wall, 368.23 s user, 1363 MiB peak
+slovakia_base import: 182.25 s wall, 393.05 s user, 1336 MiB peak
   disk used, free:   46G   99G
   pages swapped in, out since boot: 0 0 
-slovakia_patch import: 175.12 s wall, 368.49 s user, 1367 MiB peak
+slovakia_patch import: 181.32 s wall, 393.81 s user, 1383 MiB peak
   disk used, free:   46G   99G
   pages swapped in, out since boot: 0 0 
-patch wall median 177.4 [175.1-178.8] s; user median 378.6 [368.5-386.3] s; peak memory median 1404.0 [1355.0-1504.0] MiB; 4 runs
-base wall median 177.2 [172.4-180.4] s; user median 374.8 [368.2-384.1] s; peak memory median 1457.0 [1363.0-1507.0] MiB; 4 runs
+patch wall median 181.7 [180.9-182.7] s; user median 390.1 [384.9-393.8] s; peak memory median 1437.5 [1355.0-1570.0] MiB; 4 runs
+base wall median 182.6 [180.1-188.4] s; user median 390.5 [387.3-394.5] s; peak memory median 1450.5 [1336.0-1578.0] MiB; 4 runs
 
 ## Size
-base: database 2642884275 B, route tables 139567104 B, 5492 routes, 162369 members
-patch: database 2643039923 B, route tables 139526144 B, 5492 routes, 162369 members
+base: database 2643031731 B, route tables 139558912 B, 5492 routes, 162369 members
+patch: database 2643211955 B, route tables 139558912 B, 5492 routes, 162369 members
 
 ## Tables
 22 of 31 tables identical, 7 more with the rings in another order: osm_buildings, osm_landcovers, osm_places, osm_power_generators, osm_waterareas, osm_waterareas_gen0, osm_waterareas_gen1; 7925784 rows in all tables upstream
 5889 relations with a single mapped route value, 0 with a list
-osm_landcovers_gen0: 20999 -> 20999 rows, total area -0.00009%
-osm_landcovers_gen1: 75796 -> 75796 rows, total area -0.00009%
+osm_landcovers_gen0: 20999 -> 20999 rows; 13670 from single ways, identical; total area of the others -0.00034%
+osm_landcovers_gen1: 75796 -> 75796 rows; 57025 from single ways, identical; total area of the others +0.00002%
 5492 route rows checked against the tags, 0 wrong
 397 relations not imported (0 with a list), 0 of them although the extract has their ways and first member
 osm_route_members: 0 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
@@ -48,52 +48,51 @@ osm_route_members_gen1: 0 member ways of relations with lists, 0 missing or with
 osm_route_members_gen0: 0 member ways of relations with lists, 0 missing or with more or fewer rows than memberships
 
 ## Queries on the route tables, alternating (two databases, the planner's own choices)
-control z9 marking, 35 -> 35 rows          upstream    46.66 ms [46.35-46.95]  patch    45.12 ms [44.86-45.44]    -3.3%
-control z10 marking, 108 -> 108 rows       upstream    57.42 ms [57.03-58.31]  patch    57.38 ms [56.77-58.20]    -0.1%
-control z11 marking, 811 -> 811 rows       upstream    92.98 ms [92.56-93.56]  patch    94.09 ms [93.80-94.62]    +1.2%
-control z12 marking, 797 -> 797 rows       upstream    86.34 ms [85.72-86.71]  patch    86.52 ms [86.11-86.93]    +0.2%
-control z12 roads, 32902 -> 32902 rows     upstream   139.41 ms [137.82-140.60]  patch   139.43 ms [138.10-141.43]    +0.0%
-control z13 marking, 438 -> 438 rows       upstream    51.09 ms [50.75-51.59]  patch    49.39 ms [49.04-49.71]    -3.3%
-control z14 labels, 745 -> 745 rows        upstream    78.86 ms [78.49-79.25]  patch    78.19 ms [77.80-78.87]    -0.9%
-control z14 marking, 191 -> 191 rows       upstream    26.97 ms [26.83-27.18]  patch    27.21 ms [27.07-27.43]    +0.9%
-control z14 roads, 3467 -> 3467 rows       upstream    57.57 ms [57.26-57.92]  patch    57.41 ms [57.11-57.95]    -0.3%
-control z15 labels, 149 -> 149 rows        upstream    23.45 ms [23.37-23.55]  patch    23.51 ms [23.43-23.62]    +0.2%
-control z15 marking, 69 -> 69 rows         upstream    12.45 ms [12.40-12.51]  patch    12.42 ms [12.38-12.50]    -0.2%
-control z15 roads, 384 -> 384 rows         upstream     4.50 ms [4.49-4.52]  patch     4.48 ms [4.47-4.51]    -0.4%
-control z16 labels, 140 -> 140 rows        upstream    14.51 ms [14.44-14.56]  patch    14.47 ms [14.41-14.52]    -0.3%
-control z16 marking, 11 -> 11 rows         upstream     2.87 ms [2.85-2.90]  patch     2.86 ms [2.84-2.89]    -0.3%
-control z16 roads, 477 -> 477 rows         upstream     4.81 ms [4.78-4.85]  patch     4.79 ms [4.77-4.82]    -0.3%
+control z9 marking, 35 -> 35 rows          upstream    46.85 ms [46.43-47.17]  patch    46.91 ms [46.75-47.09]    +0.1%
+control z10 marking, 108 -> 108 rows       upstream    60.99 ms [60.50-61.46]  patch    60.79 ms [60.31-61.35]    -0.3%
+control z11 marking, 811 -> 811 rows       upstream    95.41 ms [95.07-95.89]  patch    95.86 ms [95.62-96.17]    +0.5%
+control z12 marking, 797 -> 797 rows       upstream    88.33 ms [88.13-88.66]  patch    88.91 ms [88.55-89.59]    +0.7%
+control z12 roads, 32902 -> 32902 rows     upstream   142.64 ms [140.86-143.56]  patch   142.76 ms [140.97-144.59]    +0.1%
+control z13 marking, 438 -> 438 rows       upstream    50.11 ms [49.77-50.35]  patch    51.71 ms [51.44-52.32]    +3.2%
+control z14 labels, 745 -> 745 rows        upstream    80.51 ms [79.99-81.26]  patch    81.27 ms [80.45-81.81]    +0.9%
+control z14 marking, 191 -> 191 rows       upstream    27.91 ms [27.82-28.07]  patch    27.93 ms [27.67-28.01]    +0.1%
+control z14 roads, 3467 -> 3467 rows       upstream    59.03 ms [58.79-59.28]  patch    59.17 ms [59.05-59.61]    +0.2%
+control z15 labels, 149 -> 149 rows        upstream    24.98 ms [24.76-25.26]  patch    24.84 ms [24.69-25.09]    -0.6%
+control z15 marking, 69 -> 69 rows         upstream    13.13 ms [12.99-13.25]  patch    12.95 ms [12.85-13.06]    -1.3%
+control z15 roads, 384 -> 384 rows         upstream     4.77 ms [4.68-4.88]  patch     4.77 ms [4.69-4.92]    +0.0%
+control z16 labels, 140 -> 140 rows        upstream    15.47 ms [15.31-15.70]  patch    15.37 ms [15.24-15.52]    -0.6%
+control z16 marking, 11 -> 11 rows         upstream     2.99 ms [2.92-3.07]  patch     2.97 ms [2.94-3.01]    -0.7%
+control z16 roads, 477 -> 477 rows         upstream     4.97 ms [4.91-5.08]  patch     4.99 ms [4.92-5.09]    +0.4%
 
 ## Whole tiles over HTTP, alternating (two databases, the planner's own choices)
-control z9 280/177                         upstream   129.32 ms [127.51-131.67]  patch   129.09 ms [126.70-132.47]    -0.2%
-control z10 560/355                        upstream    86.81 ms [84.11-90.84]  patch    85.52 ms [82.49-90.28]    -1.5%
-control z11 1121/710                       upstream   131.10 ms [128.65-135.20]  patch   131.73 ms [129.43-136.51]    +0.5%
-control z12 2242/1421                      upstream   528.00 ms [517.33-534.79]  patch   521.49 ms [512.48-532.17]    -1.2%
-control z13 4485/2842                      upstream   357.24 ms [354.19-362.02]  patch   362.29 ms [356.13-366.50]    +1.4%
-control z14 8970/5685                      upstream  1943.13 ms [1895.26-1992.91]  patch  1958.81 ms [1921.91-1981.65]    +0.8%
-control z15 18026/11268                    upstream   114.68 ms [113.24-116.76]  patch   112.16 ms [110.38-114.56]    -2.2%
-control z16 35871/22736                    upstream   105.22 ms [103.74-106.76]  patch   106.11 ms [104.36-108.06]    +0.8%
+control z9 280/177                         upstream   131.16 ms [129.52-134.24]  patch   131.94 ms [130.76-134.79]    +0.6%
+control z10 560/355                        upstream    90.05 ms [85.38-94.46]  patch    88.32 ms [85.22-92.89]    -1.9%
+control z11 1121/710                       upstream   135.97 ms [132.48-140.00]  patch   135.37 ms [131.53-140.41]    -0.4%
+control z12 2242/1421                      upstream   531.48 ms [521.11-539.44]  patch   531.21 ms [523.98-541.83]    -0.0%
+control z13 4485/2842                      upstream   362.13 ms [359.48-366.73]  patch   367.56 ms [361.48-372.54]    +1.5%
+control z14 8970/5685                      upstream  2034.99 ms [2003.83-2071.14]  patch  2034.85 ms [2011.17-2105.95]    -0.0%
+control z15 18026/11268                    upstream   118.54 ms [116.42-119.85]  patch   116.72 ms [115.55-120.05]    -1.5%
+control z16 35871/22736                    upstream   107.44 ms [105.06-109.82]  patch   105.84 ms [103.03-108.94]    -1.5%
   pages swapped in, out since boot: 0 0 
 
 ## Plans of the queries on the route tables, after ANALYZE 20 times on each side
-11 of 15 queries always have one plan, the same on both sides
-  control z15 marking: plan A 20 times upstream and 19 with the patch, plan B 0 times upstream and 1 with the patch
-  control z15 roads: plan A 17 times upstream and 17 with the patch, plan B 3 times upstream and 3 with the patch
-  control z16 marking: plan A 15 times upstream and 18 with the patch, plan B 5 times upstream and 2 with the patch
-  control z16 roads: plan A 14 times upstream and 14 with the patch, plan B 6 times upstream and 6 with the patch
+12 of 15 queries always have one plan, the same on both sides
+  control z15 roads: plan A 19 times upstream and 15 with the patch, plan B 1 times upstream and 5 with the patch
+  control z16 marking: plan A 16 times upstream and 16 with the patch, plan B 4 times upstream and 4 with the patch
+  control z16 roads: plan A 14 times upstream and 9 with the patch, plan B 2 times upstream and 6 with the patch, plan C 3 times upstream and 4 with the patch, plan D 1 times upstream and 1 with the patch
 
 ## Pictures
 control: 49.1530, 20.0800, z13
 
 ## Whole tiles over HTTP, alternating (one database with both sets of route tables, the planner's own choices)
-control z9 280/177                         upstream   131.58 ms [128.41-133.26]  patch   129.35 ms [127.47-132.22]    -1.7%
-control z10 560/355                        upstream    86.41 ms [82.01-88.65]  patch    86.18 ms [82.67-89.70]    -0.3%
-control z11 1121/710                       upstream   131.83 ms [129.34-138.23]  patch   133.59 ms [130.37-139.37]    +1.3%
-control z12 2242/1421                      upstream   522.88 ms [514.27-527.70]  patch   529.01 ms [518.74-534.70]    +1.2%
-control z13 4485/2842                      upstream   358.25 ms [355.57-361.79]  patch   358.90 ms [354.70-361.28]    +0.2%
-control z14 8970/5685                      upstream  1931.34 ms [1892.61-1956.88]  patch  1933.50 ms [1905.29-1951.73]    +0.1%
-control z15 18026/11268                    upstream   113.39 ms [111.89-116.84]  patch   112.43 ms [109.85-114.69]    -0.8%
-control z16 35871/22736                    upstream   103.19 ms [101.87-105.32]  patch   104.70 ms [102.47-107.53]    +1.5%
+control z9 280/177                         upstream   131.87 ms [130.40-133.66]  patch   131.53 ms [130.09-135.68]    -0.3%
+control z10 560/355                        upstream    88.09 ms [84.32-91.69]  patch    88.36 ms [85.27-91.96]    +0.3%
+control z11 1121/710                       upstream   133.71 ms [131.37-140.87]  patch   135.79 ms [133.02-143.13]    +1.6%
+control z12 2242/1421                      upstream   529.84 ms [521.02-538.78]  patch   527.82 ms [517.10-535.55]    -0.4%
+control z13 4485/2842                      upstream   363.85 ms [358.54-367.25]  patch   362.60 ms [358.89-364.83]    -0.3%
+control z14 8970/5685                      upstream  2046.45 ms [1983.47-2108.70]  patch  2055.37 ms [1973.70-2108.20]    +0.4%
+control z15 18026/11268                    upstream   118.01 ms [115.21-119.53]  patch   117.54 ms [115.53-120.56]    -0.4%
+control z16 35871/22736                    upstream   106.82 ms [105.42-109.59]  patch   107.25 ms [105.91-110.98]    +0.4%
   pages swapped in, out since boot: 0 0 
 
 ## Upstream against patch: every member outside relations with lists, and tiles away from them

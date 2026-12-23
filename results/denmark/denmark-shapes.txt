@@ -31,111 +31,6 @@ GroupAggregate
                             ->  HashAggregate
                                   ->  Function Scan on unnest itm_1
 
-== lists z14 roads, plan A
-Sort
-  ->  Subquery Scan on roads
-        ->  Append
-              ->  Hash Left Join
-                    ->  Index Scan using osm_roads_geom on osm_roads
-                    ->  Hash
-                          ->  Subquery Scan on trail_runs
-                                ->  GroupAggregate
-                                      ->  Sort
-                                            ->  Subquery Scan on runs
-                                                  ->  WindowAgg
-                                                        ->  Incremental Sort
-                                                              ->  Subquery Scan on clustered
-                                                                    ->  WindowAgg
-                                                                          ->  Sort
-                                                                                ->  Nested Loop
-                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1
-                                                                                      ->  Values Scan on "*VALUES*"
-                      ->  Limit
-                            ->  Sort
-                                  ->  Nested Loop
-                                        ->  Index Scan using idx_type on osm_routes osm_routes_1
-                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1
-                      ->  Index Scan using osm_landcovers_pkey on osm_landcovers
-              ->  Subquery Scan on "*SELECT* 2"
-                    ->  Unique
-                          ->  Sort
-                                ->  Nested Loop Anti Join
-                                      ->  Nested Loop
-                                            ->  Index Scan using idx_type on osm_routes
-                                            ->  Bitmap Heap Scan on osm_route_members
-                                                  ->  BitmapAnd
-                                                        ->  Bitmap Index Scan on osm_route_members_geom
-                                                        ->  Bitmap Index Scan on osm_route_members_pkey
-                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
-
-== lists z14 roads, plan B
-Sort
-  ->  Subquery Scan on roads
-        ->  Append
-              ->  Hash Left Join
-                    ->  Index Scan using osm_roads_geom on osm_roads
-                    ->  Hash
-                          ->  Subquery Scan on trail_runs
-                                ->  GroupAggregate
-                                      ->  Sort
-                                            ->  Subquery Scan on runs
-                                                  ->  WindowAgg
-                                                        ->  Incremental Sort
-                                                              ->  Subquery Scan on clustered
-                                                                    ->  WindowAgg
-                                                                          ->  Sort
-                                                                                ->  Nested Loop
-                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1
-                                                                                      ->  Values Scan on "*VALUES*"
-                      ->  Limit
-                            ->  Sort
-                                  ->  Nested Loop
-                                        ->  Index Scan using idx_type on osm_routes osm_routes_1
-                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1
-                      ->  Index Scan using osm_landcovers_pkey on osm_landcovers
-              ->  Subquery Scan on "*SELECT* 2"
-                    ->  Unique
-                          ->  Sort
-                                ->  Nested Loop
-                                      ->  Nested Loop Anti Join
-                                            ->  Index Scan using osm_route_members_geom on osm_route_members
-                                            ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
-                                      ->  Index Scan using osm_routes_pkey on osm_routes
-
-== lists z14 roads, plan C
-Sort
-  ->  Subquery Scan on roads
-        ->  Append
-              ->  Hash Left Join
-                    ->  Index Scan using osm_roads_geom on osm_roads
-                    ->  Hash
-                          ->  Subquery Scan on trail_runs
-                                ->  GroupAggregate
-                                      ->  Sort
-                                            ->  Subquery Scan on runs
-                                                  ->  WindowAgg
-                                                        ->  Incremental Sort
-                                                              ->  Subquery Scan on clustered
-                                                                    ->  WindowAgg
-                                                                          ->  Sort
-                                                                                ->  Nested Loop
-                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1
-                                                                                      ->  Values Scan on "*VALUES*"
-                      ->  Limit
-                            ->  Sort
-                                  ->  Nested Loop
-                                        ->  Index Scan using idx_type on osm_routes osm_routes_1
-                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1
-                      ->  Index Scan using osm_landcovers_pkey on osm_landcovers
-              ->  Subquery Scan on "*SELECT* 2"
-                    ->  Unique
-                          ->  Sort
-                                ->  Nested Loop Anti Join
-                                      ->  Nested Loop
-                                            ->  Index Scan using osm_route_members_geom on osm_route_members
-                                            ->  Index Scan using osm_routes_pkey on osm_routes
-                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
-
 == control z14 roads, plan A
 Sort
   ->  Subquery Scan on roads
@@ -169,8 +64,8 @@ Sort
                                             ->  Index Scan using idx_type on osm_routes
                                             ->  Bitmap Heap Scan on osm_route_members
                                                   ->  BitmapAnd
-                                                        ->  Bitmap Index Scan on osm_route_members_pkey
                                                         ->  Bitmap Index Scan on osm_route_members_geom
+                                                        ->  Bitmap Index Scan on osm_route_members_pkey
                                       ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
 
 == control z14 roads, plan B
@@ -206,8 +101,8 @@ Sort
                                             ->  Index Scan using idx_type on osm_routes
                                             ->  Bitmap Heap Scan on osm_route_members
                                                   ->  BitmapAnd
-                                                        ->  Bitmap Index Scan on osm_route_members_geom
                                                         ->  Bitmap Index Scan on osm_route_members_pkey
+                                                        ->  Bitmap Index Scan on osm_route_members_geom
                                       ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
 
 == lists z15 labels, plan A
@@ -268,7 +163,8 @@ GroupAggregate
                           ->  Nested Loop
                                 ->  Bitmap Heap Scan on osm_route_members
                                       ->  Bitmap Index Scan on osm_route_members_geom
-                                ->  Index Scan using osm_routes_pkey on osm_routes
+                                ->  Memoize
+                                      ->  Index Scan using osm_routes_pkey on osm_routes
                       ->  Sort
                             ->  HashAggregate
                                   ->  Function Scan on unnest itm
@@ -285,8 +181,7 @@ GroupAggregate
                           ->  Nested Loop
                                 ->  Bitmap Heap Scan on osm_route_members
                                       ->  Bitmap Index Scan on osm_route_members_geom
-                                ->  Memoize
-                                      ->  Index Scan using osm_routes_pkey on osm_routes
+                                ->  Index Scan using osm_routes_pkey on osm_routes
                       ->  Sort
                             ->  HashAggregate
                                   ->  Function Scan on unnest itm
@@ -324,48 +219,11 @@ Sort
                           ->  Sort
                                 ->  Nested Loop Anti Join
                                       ->  Nested Loop
-                                            ->  Index Scan using idx_type on osm_routes
-                                            ->  Bitmap Heap Scan on osm_route_members
-                                                  ->  BitmapAnd
-                                                        ->  Bitmap Index Scan on osm_route_members_geom
-                                                        ->  Bitmap Index Scan on osm_route_members_pkey
-                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
-
-== lists z15 roads, plan B
-Sort
-  ->  Subquery Scan on roads
-        ->  Append
-              ->  Hash Left Join
-                    ->  Index Scan using osm_roads_geom on osm_roads
-                    ->  Hash
-                          ->  Subquery Scan on trail_runs
-                                ->  GroupAggregate
-                                      ->  Sort
-                                            ->  Subquery Scan on runs
-                                                  ->  WindowAgg
-                                                        ->  Incremental Sort
-                                                              ->  Subquery Scan on clustered
-                                                                    ->  WindowAgg
-                                                                          ->  Sort
-                                                                                ->  Nested Loop
-                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1
-                                                                                      ->  Values Scan on "*VALUES*"
-                      ->  Limit
-                            ->  Sort
-                                  ->  Nested Loop
-                                        ->  Index Scan using idx_type on osm_routes osm_routes_1
-                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1
-                      ->  Index Scan using osm_landcovers_pkey on osm_landcovers
-              ->  Subquery Scan on "*SELECT* 2"
-                    ->  Unique
-                          ->  Sort
-                                ->  Nested Loop Anti Join
-                                      ->  Nested Loop
                                             ->  Index Scan using osm_route_members_geom on osm_route_members
                                             ->  Index Scan using osm_routes_pkey on osm_routes
                                       ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
 
-== lists z15 roads, plan C
+== lists z15 roads, plan B
 Sort
   ->  Subquery Scan on roads
         ->  Append
@@ -398,6 +256,43 @@ Sort
                                             ->  Index Scan using osm_route_members_geom on osm_route_members
                                             ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
                                       ->  Index Scan using osm_routes_pkey on osm_routes
+
+== lists z15 roads, plan C
+Sort
+  ->  Subquery Scan on roads
+        ->  Append
+              ->  Hash Left Join
+                    ->  Index Scan using osm_roads_geom on osm_roads
+                    ->  Hash
+                          ->  Subquery Scan on trail_runs
+                                ->  GroupAggregate
+                                      ->  Sort
+                                            ->  Subquery Scan on runs
+                                                  ->  WindowAgg
+                                                        ->  Incremental Sort
+                                                              ->  Subquery Scan on clustered
+                                                                    ->  WindowAgg
+                                                                          ->  Sort
+                                                                                ->  Nested Loop
+                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1
+                                                                                      ->  Values Scan on "*VALUES*"
+                      ->  Limit
+                            ->  Sort
+                                  ->  Nested Loop
+                                        ->  Index Scan using idx_type on osm_routes osm_routes_1
+                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1
+                      ->  Index Scan using osm_landcovers_pkey on osm_landcovers
+              ->  Subquery Scan on "*SELECT* 2"
+                    ->  Unique
+                          ->  Sort
+                                ->  Nested Loop Anti Join
+                                      ->  Nested Loop
+                                            ->  Index Scan using idx_type on osm_routes
+                                            ->  Bitmap Heap Scan on osm_route_members
+                                                  ->  BitmapAnd
+                                                        ->  Bitmap Index Scan on osm_route_members_geom
+                                                        ->  Bitmap Index Scan on osm_route_members_pkey
+                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
 
 == lists z16 labels, plan A
 GroupAggregate
@@ -451,107 +346,6 @@ GroupAggregate
                             ->  HashAggregate
                                   ->  Function Scan on unnest itm_1
 
-== lists z16 labels, plan D
-GroupAggregate
-  ->  Sort
-        ->  Subquery Scan on aaa
-              ->  GroupAggregate
-                    ->  Sort
-                          ->  Nested Loop
-                                ->  Index Scan using osm_route_members_geom on osm_route_members
-                                ->  Index Scan using osm_routes_pkey on osm_routes
-                      ->  Sort
-                            ->  HashAggregate
-                                  ->  Function Scan on unnest itm
-                      ->  Sort
-                            ->  HashAggregate
-                                  ->  Function Scan on unnest itm_1
-
-== lists z16 labels, plan E
-GroupAggregate
-  ->  Sort
-        ->  Subquery Scan on aaa
-              ->  GroupAggregate
-                    ->  Sort
-                          ->  Nested Loop
-                                ->  Bitmap Heap Scan on osm_route_members
-                                      ->  Bitmap Index Scan on osm_route_members_geom
-                                ->  Index Scan using osm_routes_pkey on osm_routes
-                      ->  Sort
-                            ->  HashAggregate
-                                  ->  Function Scan on unnest itm
-                      ->  Sort
-                            ->  HashAggregate
-                                  ->  Function Scan on unnest itm_1
-
-== lists z16 roads, plan A
-Sort
-  ->  Subquery Scan on roads
-        ->  Append
-              ->  Hash Left Join
-                    ->  Index Scan using osm_roads_geom on osm_roads
-                    ->  Hash
-                          ->  Subquery Scan on trail_runs
-                                ->  GroupAggregate
-                                      ->  Sort
-                                            ->  Subquery Scan on runs
-                                                  ->  WindowAgg
-                                                        ->  Incremental Sort
-                                                              ->  Subquery Scan on clustered
-                                                                    ->  WindowAgg
-                                                                          ->  Sort
-                                                                                ->  Nested Loop
-                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1
-                                                                                      ->  Values Scan on "*VALUES*"
-                      ->  Limit
-                            ->  Sort
-                                  ->  Nested Loop
-                                        ->  Index Scan using idx_type on osm_routes osm_routes_1
-                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1
-                      ->  Index Scan using osm_landcovers_pkey on osm_landcovers
-              ->  Subquery Scan on "*SELECT* 2"
-                    ->  Unique
-                          ->  Sort
-                                ->  Nested Loop Anti Join
-                                      ->  Nested Loop
-                                            ->  Index Scan using osm_route_members_geom on osm_route_members
-                                            ->  Index Scan using osm_routes_pkey on osm_routes
-                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
-
-== lists z16 roads, plan B
-Sort
-  ->  Subquery Scan on roads
-        ->  Append
-              ->  Hash Left Join
-                    ->  Index Scan using osm_roads_geom on osm_roads
-                    ->  Hash
-                          ->  Subquery Scan on trail_runs
-                                ->  GroupAggregate
-                                      ->  Sort
-                                            ->  Subquery Scan on runs
-                                                  ->  WindowAgg
-                                                        ->  Incremental Sort
-                                                              ->  Subquery Scan on clustered
-                                                                    ->  WindowAgg
-                                                                          ->  Sort
-                                                                                ->  Nested Loop
-                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1
-                                                                                      ->  Values Scan on "*VALUES*"
-                      ->  Limit
-                            ->  Sort
-                                  ->  Nested Loop
-                                        ->  Index Scan using idx_type on osm_routes osm_routes_1
-                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1
-                      ->  Index Scan using osm_landcovers_pkey on osm_landcovers
-              ->  Subquery Scan on "*SELECT* 2"
-                    ->  Unique
-                          ->  Sort
-                                ->  Nested Loop
-                                      ->  Nested Loop Anti Join
-                                            ->  Index Scan using osm_route_members_geom on osm_route_members
-                                            ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
-                                      ->  Index Scan using osm_routes_pkey on osm_routes
-
 == control z16 marking, plan A
 GroupAggregate
   ->  Sort
@@ -602,4 +396,75 @@ GroupAggregate
                       ->  Sort
                             ->  HashAggregate
                                   ->  Function Scan on unnest itm_1
+
+== control z16 roads, plan A
+Sort
+  ->  Subquery Scan on roads
+        ->  Append
+              ->  Hash Left Join
+                    ->  Index Scan using osm_roads_geom on osm_roads
+                    ->  Hash
+                          ->  Subquery Scan on trail_runs
+                                ->  GroupAggregate
+                                      ->  Sort
+                                            ->  Subquery Scan on runs
+                                                  ->  WindowAgg
+                                                        ->  Incremental Sort
+                                                              ->  Subquery Scan on clustered
+                                                                    ->  WindowAgg
+                                                                          ->  Sort
+                                                                                ->  Nested Loop
+                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1
+                                                                                      ->  Values Scan on "*VALUES*"
+                      ->  Limit
+                            ->  Sort
+                                  ->  Nested Loop
+                                        ->  Index Scan using idx_type on osm_routes osm_routes_1
+                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1
+                      ->  Index Scan using osm_landcovers_pkey on osm_landcovers
+              ->  Subquery Scan on "*SELECT* 2"
+                    ->  Unique
+                          ->  Sort
+                                ->  Nested Loop Anti Join
+                                      ->  Nested Loop
+                                            ->  Index Scan using idx_type on osm_routes
+                                            ->  Bitmap Heap Scan on osm_route_members
+                                                  ->  BitmapAnd
+                                                        ->  Bitmap Index Scan on osm_route_members_geom
+                                                        ->  Bitmap Index Scan on osm_route_members_pkey
+                                      ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
+
+== control z16 roads, plan B
+Sort
+  ->  Subquery Scan on roads
+        ->  Append
+              ->  Hash Left Join
+                    ->  Index Scan using osm_roads_geom on osm_roads
+                    ->  Hash
+                          ->  Subquery Scan on trail_runs
+                                ->  GroupAggregate
+                                      ->  Sort
+                                            ->  Subquery Scan on runs
+                                                  ->  WindowAgg
+                                                        ->  Incremental Sort
+                                                              ->  Subquery Scan on clustered
+                                                                    ->  WindowAgg
+                                                                          ->  Sort
+                                                                                ->  Nested Loop
+                                                                                      ->  Index Scan using osm_roads_trail_detail_geom_gist on osm_roads osm_roads_1
+                                                                                      ->  Values Scan on "*VALUES*"
+                      ->  Limit
+                            ->  Sort
+                                  ->  Nested Loop
+                                        ->  Index Scan using idx_type on osm_routes osm_routes_1
+                                        ->  Index Scan using osm_route_members_type_member_idx on osm_route_members osm_route_members_1
+                      ->  Index Scan using osm_landcovers_pkey on osm_landcovers
+              ->  Subquery Scan on "*SELECT* 2"
+                    ->  Unique
+                          ->  Sort
+                                ->  Nested Loop
+                                      ->  Nested Loop Anti Join
+                                            ->  Index Scan using osm_route_members_geom on osm_route_members
+                                            ->  Index Only Scan using osm_roads_pkey on osm_roads osm_roads_2
+                                      ->  Index Scan using osm_routes_pkey on osm_routes
 
